@@ -26,7 +26,6 @@ body{
 }
 [hidden]{ display:none !important; }
 
-/* Глубина фона */
 body::before{
   content:'';
   position:fixed; inset:0; z-index:-2; pointer-events:none;
@@ -43,9 +42,6 @@ body::after{
   background-size:220px 220px;
 }
 
-/* ============================================================
-   СЦЕНА
-   ============================================================ */
 .stage{
   position:relative;
   display:flex; align-items:center; justify-content:center;
@@ -55,20 +51,14 @@ body::after{
 }
 
 /* ============================================================
-   КОРПУС РАЦИИ
+   КОРПУС
    ============================================================ */
 .radio{
   position:relative;
   width:min(360px, 92vw);
   padding-bottom:18px;
   border-radius:28px 28px 42px 42px;
-  background:
-    linear-gradient(168deg,
-      var(--b1) 0%,
-      var(--b2) 20%,
-      var(--b3) 48%,
-      var(--b4) 74%,
-      var(--b3) 100%);
+  background:linear-gradient(168deg,var(--b1) 0%,var(--b2) 20%,var(--b3) 48%,var(--b4) 74%,var(--b3) 100%);
   box-shadow:
     inset 0 3px 0 rgba(255,255,255,.20),
     inset 0 -5px 12px rgba(0,0,0,.72),
@@ -99,25 +89,18 @@ body::after{
     inset -12px 0 22px -12px rgba(0,0,0,.95);
   pointer-events:none;
 }
-
-/* --- Рёбра жёсткости по бокам --- */
 .rib{
   position:absolute; z-index:3;
   width:9px;
   top:100px; bottom:100px;
   border-radius:5px;
-  background:repeating-linear-gradient(180deg,
-     rgba(0,0,0,.62) 0 3px,
-     rgba(255,255,255,.10) 3px 6px);
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.62) 0 3px,rgba(255,255,255,.10) 3px 6px);
   box-shadow:inset 0 0 4px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.5);
   pointer-events:none;
 }
 .rib.left{ left:-4px; }
 .rib.right{ right:-4px; }
 
-/* ============================================================
-   АНТЕННА
-   ============================================================ */
 .antenna-assembly{
   position:absolute;
   top:-78px;
@@ -131,58 +114,39 @@ body::after{
   position:relative;
   width:15px; height:62px;
   border-radius:8px 8px 2px 2px;
-  background:linear-gradient(90deg,
-     #05070a 0%, #1a2027 14%, #3d4650 30%, #57626e 42%,
-     #333b43 58%, #171b20 78%, #04060a 100%);
-  box-shadow:
-    inset 0 0 7px rgba(0,0,0,.95),
-    0 0 10px rgba(0,0,0,.7);
+  background:linear-gradient(90deg,#05070a 0%,#1a2027 14%,#3d4650 30%,#57626e 42%,#333b43 58%,#171b20 78%,#04060a 100%);
+  box-shadow:inset 0 0 7px rgba(0,0,0,.95), 0 0 10px rgba(0,0,0,.7);
 }
 .whip::after{
   content:'';
   position:absolute; left:50%; top:5px; width:4px; height:50px;
   transform:translateX(-50%);
   border-radius:2px;
-  background:linear-gradient(90deg,
-     rgba(255,255,255,0),
-     rgba(255,255,255,.42) 40%,
-     rgba(255,255,255,0));
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.42) 40%,rgba(255,255,255,0));
   filter:blur(.4px);
 }
 .thread{
   position:relative;
   width:34px; height:16px;
   border-radius:3px 3px 2px 2px;
-  background:repeating-linear-gradient(180deg,
-     #2f363e 0 2px,
-     #0b0e11 2px 4px);
-  box-shadow:
-    inset 0 0 9px rgba(0,0,0,.95),
-    0 2px 7px rgba(0,0,0,.8),
-    0 0 0 1px rgba(0,0,0,.6);
+  background:repeating-linear-gradient(180deg,#2f363e 0 2px,#0b0e11 2px 4px);
+  box-shadow:inset 0 0 9px rgba(0,0,0,.95),0 2px 7px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.6);
   z-index:1;
 }
 .thread::after{
   content:'';
   position:absolute; left:2px; right:2px; top:1px; height:3px;
-  background:linear-gradient(90deg,
-     rgba(255,255,255,0), rgba(255,255,255,.22), rgba(255,255,255,0));
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.22),rgba(255,255,255,0));
   border-radius:2px;
 }
 
-/* ============================================================
-   ВЕРХНЯЯ ПАНЕЛЬ
-   ============================================================ */
 .top-panel{
   position:relative; z-index:4;
   height:48px;
   padding:0 20px;
   display:flex; align-items:center; justify-content:space-between;
   border-radius:28px 28px 0 0;
-  background:linear-gradient(180deg,
-     rgba(255,255,255,.12) 0%,
-     rgba(255,255,255,.03) 35%,
-     rgba(0,0,0,.22) 100%);
+  background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.03) 35%,rgba(0,0,0,.22) 100%);
   box-shadow:inset 0 -1px 0 rgba(255,255,255,.07);
 }
 .brand{
@@ -190,40 +154,24 @@ body::after{
   font-weight:800;
   letter-spacing:.32em;
   color:rgba(255,255,255,.82);
-  text-shadow:
-     0 1px 0 rgba(0,0,0,.85),
-     0 0 14px rgba(255,255,255,.14);
+  text-shadow:0 1px 0 rgba(0,0,0,.85),0 0 14px rgba(255,255,255,.14);
   padding-left:12px;
 }
-.brand span{
-  color:var(--accent);
-  text-shadow:0 0 12px var(--accent);
-}
-.led-wrap{
-  display:flex; flex-direction:column; align-items:center; gap:3px;
-}
+.brand span{ color:var(--accent); text-shadow:0 0 12px var(--accent); }
+.led-wrap{ display:flex; flex-direction:column; align-items:center; gap:3px; }
 .led{
   width:11px; height:11px; border-radius:50%;
-  background:radial-gradient(circle at 35% 32%, #d4ffdb 0%, #2ee04d 42%, #0a5a1b 88%);
-  box-shadow:
-     0 0 11px 3px rgba(46,224,77,.75),
-     0 0 26px 6px rgba(46,224,77,.28),
-     inset 0 0 4px rgba(255,255,255,.65);
+  background:radial-gradient(circle at 35% 32%,#d4ffdb 0%,#2ee04d 42%,#0a5a1b 88%);
+  box-shadow:0 0 11px 3px rgba(46,224,77,.75),0 0 26px 6px rgba(46,224,77,.28),inset 0 0 4px rgba(255,255,255,.65);
   animation:blinkGreen 1.7s ease-in-out infinite;
   transition:background .18s, box-shadow .18s;
 }
 .led.tx{
-  background:radial-gradient(circle at 35% 32%, #ffd8d3 0%, #ff3a2e 42%, #6d0e08 88%);
-  box-shadow:
-     0 0 16px 4px rgba(255,58,46,.85),
-     0 0 38px 10px rgba(255,58,46,.35),
-     inset 0 0 4px rgba(255,255,255,.65);
+  background:radial-gradient(circle at 35% 32%,#ffd8d3 0%,#ff3a2e 42%,#6d0e08 88%);
+  box-shadow:0 0 16px 4px rgba(255,58,46,.85),0 0 38px 10px rgba(255,58,46,.35),inset 0 0 4px rgba(255,255,255,.65);
   animation:none;
 }
-@keyframes blinkGreen{
-  0%,100%{ opacity:1; }
-  50%{ opacity:.22; }
-}
+@keyframes blinkGreen{ 0%,100%{opacity:1;} 50%{opacity:.22;} }
 .led-lbl{
   font-size:6.5px;
   letter-spacing:.13em;
@@ -232,20 +180,13 @@ body::after{
   white-space:nowrap;
 }
 
-/* ============================================================
-   ЭКРАН (КОМПАКТНЫЙ)
-   ============================================================ */
 .screen-wrap{
   position:relative; z-index:4;
   margin:10px 14px 0;
   padding:7px;
   border-radius:14px;
   background:linear-gradient(180deg,#0b0e11 0%,#171b20 48%,#090b0e 100%);
-  box-shadow:
-    inset 0 2px 6px rgba(0,0,0,.95),
-    inset 0 -1px 0 rgba(255,255,255,.05),
-    0 1px 0 rgba(255,255,255,.07),
-    0 0 0 2px rgba(0,0,0,.62);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.95),inset 0 -1px 0 rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.07),0 0 0 2px rgba(0,0,0,.62);
 }
 .lcd{
   position:relative;
@@ -257,25 +198,17 @@ body::after{
   overflow:hidden;
   display:flex; flex-direction:column;
   padding:7px 9px 5px;
-  box-shadow:
-    inset 0 0 42px rgba(0,0,0,.88),
-    inset 0 0 0 1px rgba(0,0,0,.65),
-    inset 0 1px 0 rgba(255,255,255,.06);
+  box-shadow:inset 0 0 42px rgba(0,0,0,.88),inset 0 0 0 1px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06);
 }
 .lcd::before{
   content:'';
   position:absolute; inset:0; z-index:2; pointer-events:none;
-  background:linear-gradient(148deg,
-     rgba(255,255,255,.11) 0%,
-     rgba(255,255,255,.03) 26%,
-     rgba(255,255,255,0) 48%);
+  background:linear-gradient(148deg,rgba(255,255,255,.11) 0%,rgba(255,255,255,.03) 26%,rgba(255,255,255,0) 48%);
 }
 .lcd::after{
   content:'';
   position:absolute; inset:0; z-index:2; pointer-events:none; opacity:.35;
-  background:repeating-linear-gradient(180deg,
-     rgba(0,0,0,.18) 0 1px,
-     rgba(0,0,0,0) 1px 3px);
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.18) 0 1px,rgba(0,0,0,0) 1px 3px);
 }
 
 .lcd-status{
@@ -298,14 +231,9 @@ body::after{
   background:#6f9a20;
   transition:background .2s, box-shadow .2s;
 }
-.bars i:nth-child(1){ height:3px; }
-.bars i:nth-child(2){ height:5.5px; }
-.bars i:nth-child(3){ height:8px; }
-.bars i:nth-child(4){ height:11px; }
-.bars i.on{
-  background:#c9ff3c;
-  box-shadow:0 0 6px rgba(201,255,60,.55);
-}
+.bars i:nth-child(1){height:3px;} .bars i:nth-child(2){height:5.5px;}
+.bars i:nth-child(3){height:8px;} .bars i:nth-child(4){height:11px;}
+.bars i.on{ background:#c9ff3c; box-shadow:0 0 6px rgba(201,255,60,.55); }
 .chan{ font-size:8.5px; letter-spacing:.14em; opacity:.85; }
 .batt{ display:inline-flex; align-items:center; gap:3px; font-size:9px; }
 .batt i{ font-size:10px; }
@@ -316,10 +244,7 @@ body::after{
   color:#6f9a20;
   transition:color .25s ease;
 }
-.audio-ind.active{
-  color:#c9ff3c;
-  text-shadow:0 0 8px rgba(201,255,60,.85);
-}
+.audio-ind.active{ color:#c9ff3c; text-shadow:0 0 8px rgba(201,255,60,.85); }
 
 .lcd-main{
   position:relative; z-index:1;
@@ -333,7 +258,6 @@ body::after{
 .lcd-main::-webkit-scrollbar{ width:3px; }
 .lcd-main::-webkit-scrollbar-track{ background:transparent; }
 .lcd-main::-webkit-scrollbar-thumb{ background:#6f9a20; border-radius:2px; }
-
 .lcd-view{ height:100%; }
 
 .lcd-h{
@@ -350,7 +274,6 @@ body::after{
 }
 .lcd-h b{ color:#c9ff3c; }
 
-/* Карточки операторов */
 .op-list{ display:flex; flex-direction:column; gap:5px; }
 .op-card{
   position:relative;
@@ -393,14 +316,8 @@ body::after{
   box-shadow:0 0 8px rgba(201,255,60,.55);
   animation:dotPulse 2.2s ease-in-out infinite;
 }
-@keyframes dotPulse{
-  0%,100%{ opacity:1; }
-  50%{ opacity:.42; }
-}
-.op-cs{
-  flex:1 1 auto;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-}
+@keyframes dotPulse{ 0%,100%{opacity:1;} 50%{opacity:.42;} }
+.op-cs{ flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .op-phone{
   flex:0 0 auto;
   font-size:12px;
@@ -418,14 +335,8 @@ body::after{
   line-height:1.8;
   font-weight:700;
 }
-.op-empty i{
-  display:block;
-  font-size:22px;
-  margin-bottom:8px;
-  opacity:.5;
-}
+.op-empty i{ display:block; font-size:22px; margin-bottom:8px; opacity:.5; }
 
-/* Экран вызова */
 .call-name{
   text-align:center;
   font-size:18px;
@@ -447,10 +358,7 @@ body::after{
 }
 .call-status b{ color:#c9ff3c; font-weight:800; }
 
-.lcd-btns{
-  display:flex; gap:7px; justify-content:center; margin-top:4px;
-  flex-wrap:wrap;
-}
+.lcd-btns{ display:flex; gap:7px; justify-content:center; margin-top:4px; flex-wrap:wrap; }
 .lcd-btn{
   border:1.5px solid #c9ff3c;
   background:transparent;
@@ -469,14 +377,8 @@ body::after{
   -webkit-user-select:none; user-select:none;
 }
 .lcd-btn:hover{ background:rgba(128,128,128,.18); }
-.lcd-btn:active{
-  background:#c9ff3c;
-  color:#0b1206;
-  text-shadow:none;
-  transform:scale(.96);
-}
+.lcd-btn:active{ background:#c9ff3c; color:#0b1206; text-shadow:none; transform:scale(.96); }
 
-/* Осциллограмма */
 #scope{
   position:relative; z-index:1;
   display:block;
@@ -488,49 +390,22 @@ body::after{
   padding-top:2px;
 }
 
-/* ============================================================
-   РАСЦВЕТКИ КОРПУСА
-   ============================================================ */
 .radio[data-theme="graphite"]{
-  --b1:#525b66;
-  --b2:#333a42;
-  --b3:#1f2429;
-  --b4:#0f1216;
+  --b1:#525b66; --b2:#333a42; --b3:#1f2429; --b4:#0f1216;
   --accent:#ff8c1a;
-  --ptt-a:#ffa43a;
-  --ptt-b:#e0620d;
-  --ptt-c:#a83f06;
-  --ptt-sh:#5c2303;
-  --ptt-fg:#1c0d00;
+  --ptt-a:#ffa43a; --ptt-b:#e0620d; --ptt-c:#a83f06; --ptt-sh:#5c2303; --ptt-fg:#1c0d00;
 }
 .radio[data-theme="orange"]{
-  --b1:#ffa64d;
-  --b2:#ef6c14;
-  --b3:#c1460a;
-  --b4:#7d2a05;
+  --b1:#ffa64d; --b2:#ef6c14; --b3:#c1460a; --b4:#7d2a05;
   --accent:#ffd9a8;
-  --ptt-a:#4a5058;
-  --ptt-b:#262b31;
-  --ptt-c:#0e1114;
-  --ptt-sh:#05070a;
-  --ptt-fg:#ffd9a8;
+  --ptt-a:#4a5058; --ptt-b:#262b31; --ptt-c:#0e1114; --ptt-sh:#05070a; --ptt-fg:#ffd9a8;
 }
 .radio[data-theme="khaki"]{
-  --b1:#989a63;
-  --b2:#75784a;
-  --b3:#515433;
-  --b4:#33351f;
+  --b1:#989a63; --b2:#75784a; --b3:#515433; --b4:#33351f;
   --accent:#ded98c;
-  --ptt-a:#3a3d24;
-  --ptt-b:#20220f;
-  --ptt-c:#101106;
-  --ptt-sh:#050601;
-  --ptt-fg:#ded98c;
+  --ptt-a:#3a3d24; --ptt-b:#20220f; --ptt-c:#101106; --ptt-sh:#050601; --ptt-fg:#ded98c;
 }
 
-/* ============================================================
-   ГРИЛЬ ДИНАМИКА (ПОД ЭКРАНОМ)
-   ============================================================ */
 .grille-area{
   position:relative; z-index:4;
   margin:8px 14px 0;
@@ -538,11 +413,7 @@ body::after{
   border-radius:12px;
   padding:8px;
   background:linear-gradient(160deg,#2c3238 0%,#181c21 48%,#0c0f12 100%);
-  box-shadow:
-     inset 0 2px 5px rgba(255,255,255,.09),
-     inset 0 -4px 12px rgba(0,0,0,.85),
-     0 1px 0 rgba(255,255,255,.05),
-     0 3px 10px rgba(0,0,0,.55);
+  box-shadow:inset 0 2px 5px rgba(255,255,255,.09),inset 0 -4px 12px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.05),0 3px 10px rgba(0,0,0,.55);
   pointer-events:none;
 }
 .grille{
@@ -555,20 +426,15 @@ body::after{
     linear-gradient(155deg,#5c656f 0%,#39414a 32%,#232830 62%,#12151a 100%);
   background-size:7px 7px, 7px 7px, 100% 100%;
   background-position:0 0, 1.4px 1.4px, 0 0;
-  box-shadow:
-    inset 0 0 22px rgba(0,0,0,.92),
-    inset 0 1px 0 rgba(255,255,255,.08);
+  box-shadow:inset 0 0 22px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,255,255,.08);
   pointer-events:none;
 }
 .screw{
   position:absolute;
   width:10px; height:10px;
   border-radius:50%;
-  background:radial-gradient(circle at 34% 28%, #b6bfc8 0%, #6a727c 38%, #343a41 72%, #15181c 100%);
-  box-shadow:
-    inset 0 0 3px rgba(0,0,0,.95),
-    0 1px 3px rgba(0,0,0,.85),
-    0 0 0 1px rgba(0,0,0,.5);
+  background:radial-gradient(circle at 34% 28%,#b6bfc8 0%,#6a727c 38%,#343a41 72%,#15181c 100%);
+  box-shadow:inset 0 0 3px rgba(0,0,0,.95),0 1px 3px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.5);
   z-index:5;
   pointer-events:none;
 }
@@ -583,14 +449,11 @@ body::after{
 }
 .screw::before{ transform:translate(-50%,-50%) rotate(45deg); }
 .screw::after { transform:translate(-50%,-50%) rotate(-45deg); }
-.screw.s-tl{ left:3px;  top:3px; }
+.screw.s-tl{ left:3px; top:3px; }
 .screw.s-tr{ right:3px; top:3px; }
-.screw.s-bl{ left:3px;  bottom:3px; }
+.screw.s-bl{ left:3px; bottom:3px; }
 .screw.s-br{ right:3px; bottom:3px; }
 
-/* ============================================================
-   ОРГАНЫ УПРАВЛЕНИЯ
-   ============================================================ */
 .controls{
   position:relative; z-index:4;
   padding:14px 16px 0;
@@ -603,24 +466,13 @@ body::after{
   margin-bottom:12px;
 }
 .knobs{ display:flex; gap:12px; }
-.knob-wrap{
-  display:flex; flex-direction:column; align-items:center; gap:4px;
-}
+.knob-wrap{ display:flex; flex-direction:column; align-items:center; gap:4px; }
 .knob{
   position:relative;
   width:46px; height:46px;
   border-radius:50%;
-  background:radial-gradient(circle at 34% 27%,
-     #9aa3ad 0%,
-     #626a74 20%,
-     #393f47 52%,
-     #1a1e23 82%,
-     #090c0f 100%);
-  box-shadow:
-     0 5px 12px rgba(0,0,0,.85),
-     0 1px 0 rgba(255,255,255,.14),
-     inset 0 -3px 7px rgba(0,0,0,.85),
-     inset 0 2px 4px rgba(255,255,255,.22);
+  background:radial-gradient(circle at 34% 27%,#9aa3ad 0%,#626a74 20%,#393f47 52%,#1a1e23 82%,#090c0f 100%);
+  box-shadow:0 5px 12px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.14),inset 0 -3px 7px rgba(0,0,0,.85),inset 0 2px 4px rgba(255,255,255,.22);
   cursor:grab;
   touch-action:none;
   z-index:0;
@@ -630,9 +482,9 @@ body::after{
   content:'';
   position:absolute; inset:-3px;
   border-radius:50%;
-  background:repeating-conic-gradient(#2b3138 0deg 4deg, #0b0e11 4deg 8deg);
+  background:repeating-conic-gradient(#2b3138 0deg 4deg,#0b0e11 4deg 8deg);
   z-index:-1;
-  box-shadow:0 4px 10px rgba(0,0,0,.85), inset 0 0 6px rgba(0,0,0,.9);
+  box-shadow:0 4px 10px rgba(0,0,0,.85),inset 0 0 6px rgba(0,0,0,.9);
   pointer-events:none;
 }
 .knob::after{
@@ -657,11 +509,7 @@ body::after{
   white-space:nowrap;
 }
 
-.btn-grid{
-  display:grid;
-  grid-template-columns:repeat(3, 42px);
-  gap:7px;
-}
+.btn-grid{ display:grid; grid-template-columns:repeat(3, 42px); gap:7px; }
 .btn{
   position:relative;
   width:42px; height:42px;
@@ -671,11 +519,7 @@ body::after{
   font-size:15px;
   color:rgba(255,255,255,.82);
   background:linear-gradient(180deg,#40474f 0%,#232830 55%,#12151a 100%);
-  box-shadow:
-     0 4px 0 #090b0e,
-     0 7px 12px rgba(0,0,0,.72),
-     inset 0 1px 0 rgba(255,255,255,.20),
-     inset 0 -2px 4px rgba(0,0,0,.6);
+  box-shadow:0 4px 0 #090b0e,0 7px 12px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -2px 4px rgba(0,0,0,.6);
   display:flex; align-items:center; justify-content:center;
   transition:transform .07s ease, box-shadow .07s ease, color .15s;
   -webkit-user-select:none; user-select:none;
@@ -684,22 +528,13 @@ body::after{
 .btn:hover{ color:#fff; }
 .btn:active{
   transform:translateY(4px);
-  box-shadow:
-     0 0 0 #090b0e,
-     0 2px 5px rgba(0,0,0,.72),
-     inset 0 1px 0 rgba(255,255,255,.12),
-     inset 0 -1px 3px rgba(0,0,0,.6);
+  box-shadow:0 0 0 #090b0e,0 2px 5px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 3px rgba(0,0,0,.6);
 }
 .btn.on{
   color:var(--accent);
-  box-shadow:
-     0 4px 0 #090b0e,
-     0 7px 12px rgba(0,0,0,.72),
-     inset 0 1px 0 rgba(255,255,255,.20),
-     inset 0 0 16px rgba(255,140,26,.28);
+  box-shadow:0 4px 0 #090b0e,0 7px 12px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.20),inset 0 0 16px rgba(255,140,26,.28);
 }
 
-/* PTT */
 .ptt{
   position:relative;
   width:100%;
@@ -711,18 +546,9 @@ body::after{
   gap:2px;
   color:var(--ptt-fg);
   background:
-     repeating-linear-gradient(90deg,
-        rgba(0,0,0,.34) 0 2px,
-        rgba(255,255,255,.06) 2px 4px),
-     linear-gradient(180deg,
-        var(--ptt-a) 0%,
-        var(--ptt-b) 46%,
-        var(--ptt-c) 100%);
-  box-shadow:
-     0 7px 0 var(--ptt-sh),
-     0 12px 22px rgba(0,0,0,.78),
-     inset 0 2px 0 rgba(255,255,255,.34),
-     inset 0 -4px 10px rgba(0,0,0,.45);
+    repeating-linear-gradient(90deg,rgba(0,0,0,.34) 0 2px,rgba(255,255,255,.06) 2px 4px),
+    linear-gradient(180deg,var(--ptt-a) 0%,var(--ptt-b) 46%,var(--ptt-c) 100%);
+  box-shadow:0 7px 0 var(--ptt-sh),0 12px 22px rgba(0,0,0,.78),inset 0 2px 0 rgba(255,255,255,.34),inset 0 -4px 10px rgba(0,0,0,.45);
   transition:transform .07s ease, box-shadow .07s ease, filter .15s;
   -webkit-user-select:none; user-select:none;
   touch-action:none;
@@ -732,9 +558,7 @@ body::after{
   content:'';
   position:absolute; left:10px; right:10px; top:6px; height:34%;
   border-radius:12px;
-  background:linear-gradient(180deg,
-     rgba(255,255,255,.28) 0%,
-     rgba(255,255,255,0) 100%);
+  background:linear-gradient(180deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 100%);
   pointer-events:none;
 }
 .ptt i{ font-size:17px; filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
@@ -742,7 +566,7 @@ body::after{
   font-size:14px;
   font-weight:900;
   letter-spacing:.20em;
-  text-shadow:0 1px 0 rgba(255,255,255,.20), 0 -1px 0 rgba(0,0,0,.35);
+  text-shadow:0 1px 0 rgba(255,255,255,.20),0 -1px 0 rgba(0,0,0,.35);
 }
 .ptt-sub{
   font-size:7.5px;
@@ -753,16 +577,10 @@ body::after{
 .ptt:active,
 .ptt.active{
   transform:translateY(6px);
-  box-shadow:
-     0 1px 0 var(--ptt-sh),
-     0 4px 12px rgba(0,0,0,.78),
-     inset 0 3px 12px rgba(0,0,0,.55);
+  box-shadow:0 1px 0 var(--ptt-sh),0 4px 12px rgba(0,0,0,.78),inset 0 3px 12px rgba(0,0,0,.55);
   filter:brightness(1.06);
 }
 
-/* ============================================================
-   ТОСТ
-   ============================================================ */
 .toast{
   position:fixed;
   left:50%; bottom:24px;
@@ -787,9 +605,6 @@ body::after{
 }
 .toast.show{ opacity:1; transform:translate(-50%,0); }
 
-/* ============================================================
-   АДАПТИВ
-   ============================================================ */
 @media (max-width:400px){
   .stage{ padding:84px 10px 30px; }
   .radio{ width:94vw; }
@@ -826,17 +641,14 @@ body::after{
 <div class="stage">
   <div class="radio" id="radio" data-theme="graphite">
 
-    <!-- Рёбра жёсткости (декоративные) -->
     <div class="rib left"></div>
     <div class="rib right"></div>
 
-    <!-- Антенна (декоративная) -->
     <div class="antenna-assembly">
       <div class="whip"></div>
       <div class="thread"></div>
     </div>
 
-    <!-- Верхняя панель -->
     <div class="top-panel">
       <div class="brand">ВОЛНА<span>-Р</span></div>
       <div class="led-wrap">
@@ -845,7 +657,6 @@ body::after{
       </div>
     </div>
 
-    <!-- ЭКРАН -->
     <div class="screen-wrap">
       <div class="lcd" id="lcd">
 
@@ -860,7 +671,6 @@ body::after{
 
         <div class="lcd-main">
 
-          <!-- ЛОББИ -->
           <div class="lcd-view" id="vLobby">
             <div class="lcd-h">
               <span>В СЕТИ · ОНЛАЙН</span>
@@ -869,7 +679,6 @@ body::after{
             <div class="op-list" id="opList"></div>
           </div>
 
-          <!-- АКТИВНЫЙ СЕАНС -->
           <div class="lcd-view" id="vCall" hidden>
             <div class="lcd-h">
               <span>СЕАНС СВЯЗИ</span>
@@ -882,7 +691,6 @@ body::after{
             </div>
           </div>
 
-          <!-- ВХОДЯЩИЙ -->
           <div class="lcd-view" id="vIncoming" hidden>
             <div class="lcd-h">
               <span>ВХОДЯЩИЙ ВЫЗОВ</span>
@@ -902,7 +710,6 @@ body::after{
       </div>
     </div>
 
-    <!-- ГРИЛЬ ДИНАМИКА -->
     <div class="grille-area">
       <div class="grille"></div>
       <div class="screw s-tl"></div>
@@ -911,7 +718,6 @@ body::after{
       <div class="screw s-br"></div>
     </div>
 
-    <!-- ОРГАНЫ УПРАВЛЕНИЯ -->
     <div class="controls">
       <div class="controls-row">
         <div class="knobs">
@@ -950,16 +756,13 @@ body::after{
 
 <div class="toast" id="toast"></div>
 
-<!-- ============================================================
-     FIREBASE SDK (compat 10.12.2)
-     ============================================================ -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <script>
 /* ============================================================
-   «ВОЛНА-Р» · ЯДРО · WAV-PCM ЧЕРЕЗ FIREBASE
+   «ВОЛНА-Р» · ЯДРО · WAV-PCM · ЕДИНАЯ КОМНАТА · ДИНАМ. ПОМЕХИ
    ============================================================ */
 (function () {
   'use strict';
@@ -987,7 +790,7 @@ body::after{
   var WAV_RATE = 16000;
   var WAV_CHUNK_MS = 450;
   var WAV_TTL_MS = 6000;
-  var RADIO_GAIN = 2.2;
+  var RADIO_GAIN = 2.5;            /* Громкость динамика рации (2.5) */
 
   var CALLSIGNS = [
     'СОКОЛ', 'ГРОМ', 'БУРАН', 'ТАЙГА', 'ВЬЮГА', 'КОРШУН', 'БАРС', 'ФИЛИН',
@@ -1023,7 +826,6 @@ body::after{
     masterGain: null,
     noiseSource: null,
     noiseGain: null,
-    filterChain: null,
     remoteAnalyser: null,
     audioUnlocked: false,
 
@@ -1037,7 +839,10 @@ body::after{
 
     /* Приём WAV */
     voiceRef: null,
+    playedKeys: null,
     nextPlayTime: 0,
+    effectiveNoise: 0,
+    lastSenderNoise: 0,
 
     /* Прочее */
     detachers: [],
@@ -1093,6 +898,15 @@ body::after{
   }
 
   /* ----------------------------------------------------------
+     ЕДИНАЯ КОМНАТА · ROOM ID
+     Сортировка двух UID по алфавиту → одинаковый ID у обоих
+     ---------------------------------------------------------- */
+  function getRoomId() {
+    if (!S.uid || !S.partnerUid) return null;
+    return [String(S.uid), String(S.partnerUid)].sort().join('_');
+  }
+
+  /* ----------------------------------------------------------
      АУДИО · БАЗА
      ---------------------------------------------------------- */
   function makeNoiseBuffer(ctx) {
@@ -1105,13 +919,35 @@ body::after{
     return buf;
   }
 
+  function makeCleanCurve() {
+    /* Идентичная кривая — без искажений */
+    var n = 512;
+    var curve = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      curve[i] = (i * 2) / n - 1;
+    }
+    return curve;
+  }
+
   function makeDistortionCurve(amount) {
+    /* Перегруз динамика: тем сильнее, чем больше amount */
     var n = 8192;
     var curve = new Float32Array(n);
     var deg = Math.PI / 180;
     for (var i = 0; i < n; i++) {
       var x = (i * 2) / n - 1;
       curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+    }
+    return curve;
+  }
+
+  function makeBitcrushCurve(steps) {
+    /* Биткрашер: квантование сигнала (steps уровней) */
+    var n = 8192;
+    var curve = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      var x = (i * 2) / n - 1;
+      curve[i] = Math.round(x * steps) / steps;
     }
     return curve;
   }
@@ -1142,6 +978,17 @@ body::after{
       try { S.noiseSource.start(0); } catch (e) {}
     }
 
+    /* Постоянный анализатор для осциллограммы */
+    if (!S.remoteAnalyser) {
+      try {
+        var a = S.audioCtx.createAnalyser();
+        a.fftSize = 1024;
+        a.smoothingTimeConstant = 0.55;
+        a.connect(S.masterGain);
+        S.remoteAnalyser = a;
+      } catch (e) {}
+    }
+
     if (S.audioCtx.state === 'suspended') {
       return S.audioCtx.resume().catch(function () {});
     }
@@ -1168,15 +1015,31 @@ body::after{
     }
   }
 
-  function updateNoiseLevel() {
+  /* ----------------------------------------------------------
+     ДИНАМИЧЕСКИЙ УРОВЕНЬ ПОМЕХ
+     N = max(noiseLevel_отправителя, локальный_шумодав) / 100
+     Влияет и на голос (фильтр-цепочка), и на фон (noiseGain)
+     ---------------------------------------------------------- */
+  function setEffectiveNoise(N) {
+    if (N < 0) N = 0;
+    if (N > 1) N = 1;
+    S.effectiveNoise = N;
+
     if (!S.noiseGain || !S.audioCtx) return;
     var active = (S.phase === 'active' || S.phase === 'calling' || S.phase === 'ringing');
-    var target = active ? (0.004 + S.sq * 0.055) : 0;
+    var target = active ? (0.003 + N * 0.09) : 0;
     try {
       S.noiseGain.gain.setTargetAtTime(target, S.audioCtx.currentTime, 0.05);
     } catch (e) {
       S.noiseGain.gain.value = target;
     }
+  }
+
+  function updateEffectiveNoise() {
+    var senderN = (S.lastSenderNoise || 0) / 100;
+    var localN = S.sq;
+    var N = Math.max(senderN, localN);
+    setEffectiveNoise(N);
   }
 
   function updateVolume() {
@@ -1187,71 +1050,6 @@ body::after{
     } catch (e) {
       S.masterGain.gain.value = target;
     }
-  }
-
-  /* ----------------------------------------------------------
-     ФИЛЬТР-ЦЕПОЧКА РАЦИИ
-     ---------------------------------------------------------- */
-  function setupFilterChain() {
-    if (!S.audioCtx) return false;
-    if (S.filterChain) return true;
-
-    var hp = S.audioCtx.createBiquadFilter();
-    hp.type = 'highpass';
-    hp.frequency.value = 350;
-    hp.Q.value = 0.7;
-
-    var lp = S.audioCtx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 3200;
-    lp.Q.value = 0.7;
-
-    var peak = S.audioCtx.createBiquadFilter();
-    peak.type = 'peaking';
-    peak.frequency.value = 1750;
-    peak.Q.value = 1.1;
-    peak.gain.value = 8;
-
-    var shelf = S.audioCtx.createBiquadFilter();
-    shelf.type = 'lowshelf';
-    shelf.frequency.value = 500;
-    shelf.gain.value = -4;
-
-    var boost = S.audioCtx.createGain();
-    boost.gain.value = RADIO_GAIN;
-
-    var ws = S.audioCtx.createWaveShaper();
-    ws.curve = makeDistortionCurve(24);
-    ws.oversample = '2x';
-
-    var analyser = S.audioCtx.createAnalyser();
-    analyser.fftSize = 1024;
-    analyser.smoothingTimeConstant = 0.55;
-
-    hp.connect(lp);
-    lp.connect(peak);
-    peak.connect(shelf);
-    shelf.connect(boost);
-    boost.connect(ws);
-    ws.connect(analyser);
-    analyser.connect(S.masterGain);
-
-    S.remoteAnalyser = analyser;
-    S.filterChain = {
-      input: hp,
-      output: analyser,
-      nodes: [hp, lp, peak, shelf, boost, ws, analyser]
-    };
-    return true;
-  }
-
-  function teardownFilterChain() {
-    if (!S.filterChain) return;
-    S.filterChain.nodes.forEach(function (n) {
-      try { n.disconnect(); } catch (e) {}
-    });
-    S.filterChain = null;
-    S.remoteAnalyser = null;
   }
 
   /* ----------------------------------------------------------
@@ -1365,11 +1163,7 @@ body::after{
 
   function playMorse() {
     if (!S.audioCtx) return;
-    var pattern = [
-      100, 100, 100, 100, 100, 300,
-      300, 100, 300, 100, 300, 300,
-      100, 100, 100, 100, 100
-    ];
+    var pattern = [100,100,100,100,100,300, 300,100,300,100,300,300, 100,100,100,100,100];
     var t = S.audioCtx.currentTime;
     for (var i = 0; i < pattern.length; i++) {
       var dur = pattern[i] / 1000;
@@ -1420,6 +1214,8 @@ body::after{
 
   /* ----------------------------------------------------------
      PTT · ЗАХВАТ И ОТПРАВКА WAV
+     Пакет: { sender, data, sr, noiseLevel, ts }
+     Путь: rooms/{roomId}/voiceStream
      ---------------------------------------------------------- */
   function startPTT() {
     if (S.phase !== 'active') {
@@ -1488,7 +1284,7 @@ body::after{
       $('ptt').classList.add('active');
       updateLED();
       updateUIStatus();
-      updateNoiseLevel();
+      updateEffectiveNoise();
       playBeep('tx');
     }).catch(function (err) {
       console.warn('startPTT', err);
@@ -1538,22 +1334,26 @@ body::after{
     $('ptt').classList.remove('active');
     updateLED();
     updateUIStatus();
-    updateNoiseLevel();
+    updateEffectiveNoise();
   }
 
   function sendWavChunk(floatSamples) {
-    if (!S.sessionId || !floatSamples || floatSamples.length === 0) return;
+    if (!floatSamples || floatSamples.length === 0) return;
     if (floatSamples.length < 160) return;
+
+    var roomId = getRoomId();
+    if (!roomId) return;
 
     try {
       var wav = encodeWAV(floatSamples, WAV_RATE);
       var b64 = arrayToBase64(wav);
 
-      var ref = db.ref('sessions/' + S.sessionId + '/voiceStream').push();
+      var ref = db.ref('rooms/' + roomId + '/voiceStream').push();
       ref.set({
-        from: S.uid,
+        sender: S.uid,
         data: b64,
         sr: WAV_RATE,
+        noiseLevel: Math.round(S.sq * 100),  /* 0..100 — текущий уровень помех */
         ts: Date.now()
       }).then(function () {
         setTimeout(function () {
@@ -1568,74 +1368,233 @@ body::after{
   }
 
   /* ----------------------------------------------------------
-     ПРИЁМ WAV
+     ДИНАМИЧЕСКАЯ ФИЛЬТР-ЦЕПОЧКА ПО УРОВНЮ ПОМЕХ N (0..1)
+
+     0–25%:   мягкий фильтр рации 300–3800 Гц, чистый голос
+     25–65%:  bandpass 1200 Q=1.8, лёгкий перегруз, шум на фоне
+     65–100%: bandpass Q=3.5, сильный перегруз + биткрашер,
+              плотный треск, микро-провалы (срыв шумодава)
      ---------------------------------------------------------- */
-  function setupVoiceReceiver() {
-    if (!S.sessionId) return;
-    if (S.voiceRef) return;
+  function createVoiceChain(N) {
+    var ctx = S.audioCtx;
+    if (!ctx) return null;
 
-    var ref = db.ref('sessions/' + S.sessionId + '/voiceStream').limitToLast(20);
-    S.voiceRef = ref;
-    trackRef(ref);
+    var hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
 
-    ref.on('child_added', function (snap) {
-      if (S.phase !== 'active') return;
-      if (!S.audioCtx) return;
+    var lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
 
-      var d = snap.val();
-      if (!d || !d.data) return;
-      if (d.from === S.uid) return;
-      if (d.ts && (Date.now() - d.ts > 3000)) return;
+    var bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1200;
 
-      if (!S.partnerTalking) {
-        S.partnerTalking = { uid: d.from, name: S.partnerName || '—' };
-      }
-      clearTimeout(S.partnerTalkingTimer);
-      S.partnerTalkingTimer = setTimeout(function () {
-        S.partnerTalking = null;
-        updateUIStatus();
-      }, 1500);
-      updateUIStatus();
+    var peak = ctx.createBiquadFilter();
+    peak.type = 'peaking';
+    peak.frequency.value = 1750;
+    peak.Q.value = 1.1;
 
-      try {
-        var arrayBuf = base64ToArrayBuffer(d.data);
-        S.audioCtx.decodeAudioData(arrayBuf).then(function (buffer) {
-          playWavBuffer(buffer);
-        }).catch(function (err) {
-          console.warn('decodeAudioData', err);
-        });
-      } catch (e) {
-        console.warn('base64 decode', e);
-      }
+    var boost = ctx.createGain();
+    boost.gain.value = RADIO_GAIN;
+
+    var ws = ctx.createWaveShaper();
+    ws.oversample = '2x';
+
+    var gate = ctx.createGain();
+    gate.gain.value = 1;
+
+    /* --- Настройка параметров по N --- */
+    if (N < 0.25) {
+      /* Низкий уровень помех: мягкий фильтр рации */
+      hp.frequency.value = 300;
+      hp.Q.value = 0.7;
+      lp.frequency.value = 3800;
+      lp.Q.value = 0.7;
+      bp.Q.value = 0.1;             /* bandpass почти прозрачен */
+      peak.gain.value = 3;
+      ws.curve = makeCleanCurve();
+    } else if (N < 0.65) {
+      /* Средний уровень: bandpass 1200 Q=1.8, лёгкий перегруз */
+      var m = (N - 0.25) / 0.4;   /* 0..1 */
+      hp.frequency.value = 300 + 200 * m;
+      hp.Q.value = 0.7 + 0.8 * m;
+      lp.frequency.value = 3800 - 600 * m;
+      lp.Q.value = 0.7 + 0.8 * m;
+      bp.Q.value = 0.1 + 1.7 * m;   /* → 1.8 */
+      peak.gain.value = 3 + 5 * m;
+      ws.curve = makeDistortionCurve(15 + 30 * m);
+    } else {
+      /* Высокий уровень: Q=3.5, сильный перегруз + биткрашер */
+      var h = (N - 0.65) / 0.35;  /* 0..1 */
+      hp.frequency.value = 500 + 200 * h;
+      hp.Q.value = 1.5 + 1.5 * h;
+      lp.frequency.value = 3200 - 700 * h;
+      lp.Q.value = 1.5 + 1.5 * h;
+      bp.Q.value = 1.8 + 1.7 * h;   /* → 3.5 */
+      peak.gain.value = 8 + 4 * h;
+      /* Смешиваем перегруз с биткрашером */
+      ws.curve = makeBitcrushCurve(Math.round(16 - 10 * h));
+    }
+
+    /* --- Сборка цепочки --- */
+    hp.connect(lp);
+    lp.connect(bp);
+    bp.connect(peak);
+    peak.connect(boost);
+    boost.connect(ws);
+    ws.connect(gate);
+    gate.connect(S.remoteAnalyser);
+
+    return {
+      input: hp,
+      gate: gate,
+      nodes: [hp, lp, bp, peak, boost, ws, gate],
+      ws: ws
+    };
+  }
+
+  function disposeChain(chain) {
+    if (!chain) return;
+    chain.nodes.forEach(function (n) {
+      try { n.disconnect(); } catch (e) {}
     });
   }
 
-  function playWavBuffer(buffer) {
+  /* ----------------------------------------------------------
+     ПРИЁМ WAV · ЕДИНАЯ КОМНАТА · playedKeys
+     ---------------------------------------------------------- */
+  function setupVoiceReceiver() {
+    var roomId = getRoomId();
+    if (!roomId) return;
+    if (S.voiceRef) return;
+
+    S.playedKeys = new Set();
+
+    var baseRef = db.ref('rooms/' + roomId + '/voiceStream');
+
+    /* Шаг 1: помечаем все существующие пакеты как проигранные,
+       чтобы старые пакеты из предыдущих сессий не звучали эхом */
+    baseRef.limitToLast(20).once('value').then(function (snap) {
+      snap.forEach(function (child) {
+        S.playedKeys.add(child.key);
+      });
+
+      /* Шаг 2: подписываемся на новые пакеты */
+      var ref = baseRef.limitToLast(20);
+      S.voiceRef = ref;
+      trackRef(ref);
+
+      ref.on('child_added', function (s) {
+        if (S.playedKeys.has(s.key)) return;
+        S.playedKeys.add(s.key);
+        handleIncomingPacket(s);
+      });
+    }).catch(function (err) {
+      console.warn('setupVoiceReceiver', err);
+      /* Фолбэк: прямая подписка */
+      var ref = baseRef.limitToLast(20);
+      S.voiceRef = ref;
+      trackRef(ref);
+      ref.on('child_added', function (s) {
+        if (S.playedKeys.has(s.key)) return;
+        S.playedKeys.add(s.key);
+        handleIncomingPacket(s);
+      });
+    });
+  }
+
+  function handleIncomingPacket(snap) {
+    if (S.phase !== 'active') return;
     if (!S.audioCtx) return;
-    if (!setupFilterChain()) return;
+
+    var d = snap.val();
+    if (!d || !d.data) return;
+
+    /* Пропускаем собственные пакеты */
+    var senderUid = d.sender || d.from;
+    if (senderUid === S.uid) return;
+
+    /* Индикатор "напарник говорит" */
+    if (!S.partnerTalking) {
+      S.partnerTalking = { uid: senderUid, name: S.partnerName || '—' };
+    }
+    clearTimeout(S.partnerTalkingTimer);
+    S.partnerTalkingTimer = setTimeout(function () {
+      S.partnerTalking = null;
+      updateUIStatus();
+    }, 1500);
+    updateUIStatus();
+
+    /* --- Эффективный уровень помех: N = max(sender, local) / 100 --- */
+    S.lastSenderNoise = d.noiseLevel || 0;
+    var senderN = (d.noiseLevel || 0) / 100;
+    var localN = S.sq;
+    var N = Math.max(senderN, localN);
+    setEffectiveNoise(N);
+
+    /* --- Декодирование и воспроизведение --- */
+    try {
+      var arrayBuf = base64ToArrayBuffer(d.data);
+      S.audioCtx.decodeAudioData(arrayBuf).then(function (buffer) {
+        playWavBuffer(buffer, N);
+      }).catch(function (err) {
+        console.warn('decodeAudioData', err);
+      });
+    } catch (e) {
+      console.warn('base64 decode', e);
+    }
+  }
+
+  function playWavBuffer(buffer, N) {
+    if (!S.audioCtx) return;
     if (!buffer || buffer.duration <= 0) return;
 
-    try {
-      var source = S.audioCtx.createBufferSource();
-      source.buffer = buffer;
-      source.connect(S.filterChain.input);
+    /* Создаём персональную цепочку с параметрами под N этого пакета */
+    var chain = createVoiceChain(N);
+    if (!chain) return;
 
-      var now = S.audioCtx.currentTime;
-      var startAt = now;
+    var source = S.audioCtx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(chain.input);
 
-      if (S.nextPlayTime && S.nextPlayTime > now && S.nextPlayTime < now + 0.8) {
-        startAt = S.nextPlayTime;
-      }
+    var now = S.audioCtx.currentTime;
+    var startAt = now;
 
-      source.start(startAt);
-      S.nextPlayTime = startAt + buffer.duration;
-
-      if (S.nextPlayTime > now + 2.0) {
-        S.nextPlayTime = now;
-      }
-    } catch (e) {
-      console.warn('playWavBuffer', e);
+    if (S.nextPlayTime && S.nextPlayTime > now && S.nextPlayTime < now + 0.8) {
+      startAt = S.nextPlayTime;
     }
+
+    /* --- Микро-провалы (срыв шумодава) при высоком уровне помех --- */
+    if (N > 0.65 && chain.gate) {
+      try {
+        var dropouts = Math.floor(Math.random() * 3);
+        for (var i = 0; i < dropouts; i++) {
+          var dropAt = startAt + Math.random() * buffer.duration * 0.75;
+          var dropDur = 0.04 + Math.random() * 0.04;  /* 40–80 мс */
+          chain.gate.gain.setValueAtTime(1, dropAt);
+          chain.gate.gain.linearRampToValueAtTime(0.06, dropAt + 0.006);
+          chain.gate.gain.setValueAtTime(0.06, dropAt + dropDur - 0.006);
+          chain.gate.gain.linearRampToValueAtTime(1, dropAt + dropDur);
+        }
+      } catch (e) {}
+    }
+
+    try {
+      source.start(startAt);
+    } catch (e) {
+      disposeChain(chain);
+      return;
+    }
+
+    S.nextPlayTime = startAt + buffer.duration;
+    if (S.nextPlayTime > now + 2.0) {
+      S.nextPlayTime = now;
+    }
+
+    /* Освобождаем цепочку после окончания воспроизведения */
+    source.onended = function () {
+      setTimeout(function () { disposeChain(chain); }, 120);
+    };
   }
 
   /* ----------------------------------------------------------
@@ -1709,9 +1668,7 @@ body::after{
           '<span class="op-cs">' + escapeHtml(o.cs) + '</span>' +
           '<i class="fa-solid fa-phone op-phone"></i>';
 
-        card.addEventListener('click', function () {
-          onCardClick(o.uid);
-        });
+        card.addEventListener('click', function () { onCardClick(o.uid); });
         el.appendChild(card);
       });
     }
@@ -1915,7 +1872,7 @@ body::after{
     }
 
     setupVoiceReceiver();
-    updateNoiseLevel();
+    updateEffectiveNoise();
     updateUIStatus();
   }
 
@@ -1941,7 +1898,6 @@ body::after{
       S.localStream = null;
     }
 
-    teardownFilterChain();
     detachAll();
 
     if (S.sessionId) {
@@ -1952,6 +1908,9 @@ body::after{
     S.partnerTalkingTimer = null;
     S.partnerTalking = null;
     S.nextPlayTime = 0;
+    S.playedKeys = null;
+    S.lastSenderNoise = 0;
+    S.effectiveNoise = 0;
 
     S.sessionId = null;
     S.role = null;
@@ -1963,7 +1922,7 @@ body::after{
 
     $('ptt').classList.remove('active');
     updateLED();
-    updateNoiseLevel();
+    setEffectiveNoise(0);
   }
 
   function hangup() {
@@ -2049,7 +2008,6 @@ body::after{
 
     updateUIStatus();
     updateSignalBars();
-    updateNoiseLevel();
     updateAudioIndicator();
   }
 
@@ -2106,7 +2064,6 @@ body::after{
     if (w < 2 || h < 2) return;
 
     scopeCtx.clearRect(0, 0, w, h);
-
     var mid = h / 2;
 
     scopeCtx.beginPath();
@@ -2251,7 +2208,6 @@ body::after{
     ptt.addEventListener('lostpointercapture', releaseTx);
     ptt.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
-    /* Клавиатура: пробел = PTT */
     window.addEventListener('keydown', function (e) {
       if (e.code === 'Space' && !e.repeat) {
         var tag = (e.target && e.target.tagName) ? e.target.tagName : '';
@@ -2262,17 +2218,12 @@ body::after{
       }
     });
     window.addEventListener('keyup', function (e) {
-      if (e.code === 'Space') {
-        stopPTT();
-      }
+      if (e.code === 'Space') stopPTT();
     });
 
-    /* Сигнал / Морзе */
     $('btnSignal').addEventListener('click', function () {
       kickAudio();
       if (S.phase === 'idle') {
-        /* Быстрый вызов первому оператору в списке */
-        var firstUid = null;
         var firstOp = null;
         for (var k in S.ops) {
           if (!Object.prototype.hasOwnProperty.call(S.ops, k)) continue;
@@ -2280,14 +2231,10 @@ body::after{
           if (!o || !o.cs || o.uid === S.uid) continue;
           if (!firstOp || String(o.cs) < String(firstOp.cs)) {
             firstOp = o;
-            firstUid = k;
           }
         }
-        if (firstOp) {
-          doStartCall(firstOp);
-        } else {
-          toast('НЕТ ОПЕРАТОРОВ В СЕТИ');
-        }
+        if (firstOp) doStartCall(firstOp);
+        else toast('НЕТ ОПЕРАТОРОВ В СЕТИ');
       } else if (S.phase === 'ringing') {
         acceptCall();
       } else if (S.phase === 'active') {
@@ -2298,7 +2245,6 @@ body::after{
       }
     });
 
-    /* Тема */
     $('btnTheme').addEventListener('click', function () {
       kickAudio();
       var idx = THEMES.indexOf(S.theme);
@@ -2310,7 +2256,6 @@ body::after{
       toast(names[S.theme]);
     });
 
-    /* Выход / Отбой */
     $('btnExit').addEventListener('click', function () {
       kickAudio();
       if (S.phase === 'idle') {
@@ -2324,7 +2269,6 @@ body::after{
       hangup();
     });
 
-    /* Экранные кнопки */
     $('btnHangup').addEventListener('click', function () {
       kickAudio();
       hangup();
@@ -2339,7 +2283,6 @@ body::after{
       declineCall();
     });
 
-    /* Регуляторы */
     setupKnob($('knobVol'), S.vol, function (v) {
       S.vol = v;
       updateVolume();
@@ -2348,8 +2291,9 @@ body::after{
 
     setupKnob($('knobSq'), S.sq, function (v) {
       S.sq = v;
-      updateNoiseLevel();
       $('lblSq').textContent = 'ПОМЕХИ ' + Math.round(v * 10);
+      /* Локальный шумодав → пересчёт эффективных помех */
+      updateEffectiveNoise();
     });
 
     $('lblVol').textContent = 'ГРОМ ' + Math.round(S.vol * 10);
@@ -2357,16 +2301,13 @@ body::after{
     $('knobVol').style.setProperty('--ang', (-135 + S.vol * 270) + 'deg');
     $('knobSq').style.setProperty('--ang', (-135 + S.sq * 270) + 'deg');
 
-    /* Глобальная разблокировка iOS */
-    function globalUnlock() {
-      kickAudio();
-    }
+    /* Глобальная разблокировка iOS + resume */
+    function globalUnlock() { kickAudio(); }
     document.addEventListener('touchstart', globalUnlock, { capture: true, passive: true });
     document.addEventListener('pointerdown', globalUnlock, { capture: true });
     document.addEventListener('click', globalUnlock, { capture: true });
     document.addEventListener('keydown', globalUnlock, { capture: true });
 
-    /* Периодические обновления */
     setInterval(updateAudioIndicator, 500);
     setInterval(function () {
       if (S.phase === 'active') updateUIStatus();
@@ -2378,6 +2319,7 @@ body::after{
      ---------------------------------------------------------- */
   function startApp() {
     S.callsign = loadCallsign();
+    S.playedKeys = new Set();
 
     initScope();
     initBattery();
@@ -2390,13 +2332,9 @@ body::after{
     listenInbox();
 
     updateUI();
-
     document.title = 'Волна-Р · ' + S.callsign;
   }
 
-  /* ----------------------------------------------------------
-     BOOT
-     ---------------------------------------------------------- */
   function boot() {
     if (!auth) {
       S.uid = 'u_' + Math.random().toString(36).slice(2, 12);
