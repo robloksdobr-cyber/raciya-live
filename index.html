@@ -763,6 +763,8 @@ body::after{
 <script>
 /* ============================================================
    «ВОЛНА-Р» · ЯДРО · WAV-PCM · ЕДИНАЯ КОМНАТА · ДИНАМ. ПОМЕХИ
+   ПАТЧ: надёжный захват микрофона на ПК, ручной WAV-парсер,
+         лимитер DynamicsCompressor, живой MIC-индикатор.
    ============================================================ */
 (function () {
   'use strict';
@@ -790,7 +792,7 @@ body::after{
   var WAV_RATE = 16000;
   var WAV_CHUNK_MS = 450;
   var WAV_TTL_MS = 6000;
-  var RADIO_GAIN = 2.5;            /* Громкость динамика рации (2.5) */
+  var RADIO_GAIN = 2.8;            /* Громкость динамика рации (2.8 + лимитер) */
 
   var CALLSIGNS = [
     'СОКОЛ', 'ГРОМ', 'БУРАН', 'ТАЙГА', 'ВЬЮГА', 'КОРШУН', 'БАРС', 'ФИЛИН',
@@ -820,6 +822,13 @@ body::after{
     micLevel: 0,
     partnerTalking: null,
     partnerTalkingTimer: null,
+    lastSentStatus: '',
+    lastSentStatusTimer: null,
+
+    /* Диагностика захвата */
+    pttStartTime: 0,
+    pttHadSignal: false,
+    pttChunkCount: 0,
 
     /* Аудио-граф */
     audioCtx: null,
@@ -834,6 +843,7 @@ body::after{
     pttSrc: null,
     pttProc: null,
     pttSilent: null,
+    pttMsDest: null,
     pttChunks: null,
     pttSendTimer: null,
 
@@ -875,7 +885,7 @@ body::after{
     el.textContent = text;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
   }
 
   /* ----------------------------------------------------------
@@ -899,7 +909,6 @@ body::after{
 
   /* ----------------------------------------------------------
      ЕДИНАЯ КОМНАТА · ROOM ID
-     Сортировка двух UID по алфавиту → одинаковый ID у обоих
      ---------------------------------------------------------- */
   function getRoomId() {
     if (!S.uid || !S.partnerUid) return null;
@@ -920,7 +929,6 @@ body::after{
   }
 
   function makeCleanCurve() {
-    /* Идентичная кривая — без искажений */
     var n = 512;
     var curve = new Float32Array(n);
     for (var i = 0; i < n; i++) {
@@ -930,7 +938,6 @@ body::after{
   }
 
   function makeDistortionCurve(amount) {
-    /* Перегруз динамика: тем сильнее, чем больше amount */
     var n = 8192;
     var curve = new Float32Array(n);
     var deg = Math.PI / 180;
@@ -942,7 +949,6 @@ body::after{
   }
 
   function makeBitcrushCurve(steps) {
-    /* Биткрашер: квантование сигнала (steps уровней) */
     var n = 8192;
     var curve = new Float32Array(n);
     for (var i = 0; i < n; i++) {
@@ -978,7 +984,6 @@ body::after{
       try { S.noiseSource.start(0); } catch (e) {}
     }
 
-    /* Постоянный анализатор для осциллограммы */
     if (!S.remoteAnalyser) {
       try {
         var a = S.audioCtx.createAnalyser();
@@ -989,20 +994,25 @@ body::after{
       } catch (e) {}
     }
 
-    if (S.audioCtx.state === 'suspended') {
+    if (S.audioCtx.state !== 'running') {
       return S.audioCtx.resume().catch(function () {});
     }
     return Promise.resolve();
   }
 
+  /* Агрессивная разблокировка звука (iOS + Android + Desktop) */
   function kickAudio() {
     if (!S.audioCtx) {
       ensureAudio();
-      return;
+      /* Возвращаем Promise, чтобы вызывающий код мог дождаться */
+      return S.audioCtx ? S.audioCtx.resume().catch(function () {}) : Promise.resolve();
     }
-    if (S.audioCtx.state === 'suspended') {
-      S.audioCtx.resume().catch(function () {});
+
+    var promises = [];
+    if (S.audioCtx.state !== 'running') {
+      promises.push(S.audioCtx.resume().catch(function () {}));
     }
+
     if (!S.audioUnlocked) {
       try {
         var buf = S.audioCtx.createBuffer(1, 1, 22050);
@@ -1013,12 +1023,15 @@ body::after{
         S.audioUnlocked = true;
       } catch (e) {}
     }
+
+    if (promises.length) {
+      return Promise.all(promises).then(function () {});
+    }
+    return Promise.resolve();
   }
 
   /* ----------------------------------------------------------
-     ДИНАМИЧЕСКИЙ УРОВЕНЬ ПОМЕХ
-     N = max(noiseLevel_отправителя, локальный_шумодав) / 100
-     Влияет и на голос (фильтр-цепочка), и на фон (noiseGain)
+     УРОВЕНЬ ПОМЕХ
      ---------------------------------------------------------- */
   function setEffectiveNoise(N) {
     if (N < 0) N = 0;
@@ -1126,6 +1139,66 @@ body::after{
   }
 
   /* ----------------------------------------------------------
+     РУЧНОЙ ПАРСЕР 16-BIT PCM WAV (запасной при ошибке decodeAudioData)
+     ---------------------------------------------------------- */
+  function parseWavManual(arrayBuffer) {
+    try {
+      var view = new DataView(arrayBuffer);
+      if (view.byteLength < 44) return null;
+
+      var riff = String.fromCharCode(view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3));
+      if (riff !== 'RIFF') return null;
+      var wave = String.fromCharCode(view.getUint8(8), view.getUint8(9), view.getUint8(10), view.getUint8(11));
+      if (wave !== 'WAVE') return null;
+
+      var pos = 12;
+      var dataOffset = -1;
+      var dataSize = 0;
+      var sampleRate = 16000;
+      var channels = 1;
+      var bitsPerSample = 16;
+
+      while (pos + 8 <= view.byteLength) {
+        var id = String.fromCharCode(view.getUint8(pos), view.getUint8(pos+1), view.getUint8(pos+2), view.getUint8(pos+3));
+        var size = view.getUint32(pos+4, true);
+
+        if (id === 'fmt ') {
+          channels = view.getUint16(pos + 8 + 2, true);
+          sampleRate = view.getUint32(pos + 8 + 4, true);
+          bitsPerSample = view.getUint16(pos + 8 + 14, true);
+        } else if (id === 'data') {
+          dataOffset = pos + 8;
+          dataSize = size;
+          break;
+        }
+
+        pos += 8 + size + (size % 2);
+      }
+
+      if (dataOffset < 0) return null;
+      if (bitsPerSample !== 16 || channels !== 1) return null;
+
+      var numSamples = Math.floor(dataSize / 2);
+      if (numSamples <= 0) return null;
+      if (dataOffset + numSamples * 2 > view.byteLength) {
+        numSamples = Math.floor((view.byteLength - dataOffset) / 2);
+      }
+      if (numSamples <= 0 || numSamples > 1000000) return null;
+
+      var samples = new Float32Array(numSamples);
+      for (var i = 0; i < numSamples; i++) {
+        var int16 = view.getInt16(dataOffset + i * 2, true);
+        samples[i] = int16 / 32768;
+      }
+
+      return { samples: samples, sampleRate: sampleRate };
+    } catch (e) {
+      console.warn('parseWavManual', e);
+      return null;
+    }
+  }
+
+  /* ----------------------------------------------------------
      СИГНАЛЫ
      ---------------------------------------------------------- */
   function playBeep(type) {
@@ -1214,8 +1287,12 @@ body::after{
 
   /* ----------------------------------------------------------
      PTT · ЗАХВАТ И ОТПРАВКА WAV
-     Пакет: { sender, data, sr, noiseLevel, ts }
-     Путь: rooms/{roomId}/voiceStream
+
+     Надёжная цепочка:
+       mic -> ScriptProcessor -> MediaStreamDestination (sink)
+                              -> gain(0) -> destination (sink)
+     Оба стока гарантируют, что ScriptProcessor будет вызван
+     и на ПК (Windows/Mac), и на мобильных устройствах.
      ---------------------------------------------------------- */
   function startPTT() {
     if (S.phase !== 'active') {
@@ -1224,27 +1301,50 @@ body::after{
     }
     if (S.tx) return;
 
+    /* Принудительно разблокируем звук в момент PTT (важно для iOS) */
     ensureAudio().then(function () {
-      kickAudio();
-      if (S.audioCtx && S.audioCtx.state === 'suspended') {
+      return kickAudio();
+    }).then(function () {
+      if (S.audioCtx && S.audioCtx.state !== 'running') {
         return S.audioCtx.resume().catch(function () {});
       }
       return null;
     }).then(function () {
       return getMic();
     }).then(function (stream) {
+      /* Диагностика: проверяем, что дорожка жива */
+      var tracks = stream.getAudioTracks();
+      if (tracks.length === 0) {
+        toast('НЕТ АУДИОДОРОЖКИ');
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        return;
+      }
+      var track = tracks[0];
+      if (track.readyState !== 'live') {
+        toast('МИКРОФОН НЕ АКТИВЕН');
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        return;
+      }
+
       S.localStream = stream;
       S.tx = true;
       S.pttChunks = [];
+      S.pttStartTime = Date.now();
+      S.pttHadSignal = false;
+      S.pttChunkCount = 0;
 
       var ctx = S.audioCtx;
       var src = ctx.createMediaStreamSource(stream);
       var proc = ctx.createScriptProcessor(4096, 1, 1);
 
+      /* Двойной сток: MediaStreamDestination + muted destination */
+      var msDest = null;
+      try { msDest = ctx.createMediaStreamDestination(); } catch (e) {}
       var silent = ctx.createGain();
       silent.gain.value = 0;
 
       src.connect(proc);
+      if (msDest) proc.connect(msDest);
       proc.connect(silent);
       silent.connect(ctx.destination);
 
@@ -1252,21 +1352,41 @@ body::after{
 
       proc.onaudioprocess = function (e) {
         if (!S.tx) return;
+
         var input = e.inputBuffer.getChannelData(0);
 
+        /* Многоканальный mix: если канал 0 тихий, подмешиваем канал 1 */
+        if (e.inputBuffer.numberOfChannels > 1) {
+          var ch1 = e.inputBuffer.getChannelData(1);
+          for (var k = 0; k < input.length; k++) {
+            input[k] = (input[k] + ch1[k]) * 0.5;
+          }
+        }
+
+        /* RMS для MIC-индикатора и диагностики */
         var sum = 0;
         for (var i = 0; i < input.length; i++) sum += input[i] * input[i];
-        S.micLevel = Math.min(1, Math.sqrt(sum / input.length) * 4);
+        var rms = Math.sqrt(sum / input.length);
+        S.micLevel = Math.min(1, rms * 4);
+        if (rms > 0.001) S.pttHadSignal = true;
 
+        /* Даунсэмплинг до 16 кГц */
         var ds = downsample(input, srcRate, WAV_RATE);
         for (var j = 0; j < ds.length; j++) {
           S.pttChunks.push(ds[j]);
+        }
+        S.pttChunkCount++;
+
+        /* Живое обновление MIC на ЖК */
+        if (S.phase === 'active') {
+          updateUIStatus();
         }
       };
 
       S.pttSrc = src;
       S.pttProc = proc;
       S.pttSilent = silent;
+      S.pttMsDest = msDest;
 
       S.pttSendTimer = setInterval(function () {
         if (!S.tx) return;
@@ -1295,13 +1415,19 @@ body::after{
   function stopPTT() {
     if (!S.tx) return;
 
+    var heldMs = Date.now() - S.pttStartTime;
+
     if (S.pttProc) {
       S.pttProc.onaudioprocess = null;
     }
 
+    /* Финальный пакет — отправляем ВСЕГДА, даже если буфер короткий */
     if (S.pttChunks && S.pttChunks.length > 0) {
       sendWavChunk(S.pttChunks);
       S.pttChunks = [];
+    } else if (heldMs > 300 && S.pttChunkCount > 0) {
+      /* Ничего не накопилось, но PTT был зажат — диагностика */
+      console.warn('PTT был зажат, но буфер пуст');
     }
 
     if (S.pttSendTimer) {
@@ -1312,6 +1438,7 @@ body::after{
     if (S.pttProc) { try { S.pttProc.disconnect(); } catch (e) {} }
     if (S.pttSrc) { try { S.pttSrc.disconnect(); } catch (e) {} }
     if (S.pttSilent) { try { S.pttSilent.disconnect(); } catch (e) {} }
+    if (S.pttMsDest) { try { S.pttMsDest.disconnect(); } catch (e) {} }
 
     if (S.localStream) {
       try {
@@ -1319,13 +1446,21 @@ body::after{
       } catch (e) {}
     }
 
+    /* Диагностика: если PTT был зажат > 1.5 с, но ни одного сэмпла сигнала */
+    if (!S.pttHadSignal && heldMs > 1500) {
+      toast('МИКРОФОН НЕ ЗАХВАТЫВАЕТ ЗВУК');
+    }
+
     S.pttProc = null;
     S.pttSrc = null;
     S.pttSilent = null;
+    S.pttMsDest = null;
     S.localStream = null;
     S.pttChunks = null;
     S.tx = false;
     S.micLevel = 0;
+    S.pttHadSignal = false;
+    S.pttChunkCount = 0;
 
     if (S.sessionId) {
       db.ref('sessions/' + S.sessionId + '/talking').remove().catch(function () {});
@@ -1339,28 +1474,39 @@ body::after{
 
   function sendWavChunk(floatSamples) {
     if (!floatSamples || floatSamples.length === 0) return;
-    if (floatSamples.length < 160) return;
 
     var roomId = getRoomId();
     if (!roomId) return;
 
     try {
+      /* Всегда упаковываем в валидный WAV (16-bit PCM, mono, 16000 Гц).
+         SampleRate в заголовке строго совпадает с фактической частотой сэмплов. */
       var wav = encodeWAV(floatSamples, WAV_RATE);
       var b64 = arrayToBase64(wav);
+      var kb = wav.length / 1024;
+      var kbStr = kb < 10 ? kb.toFixed(1) : Math.round(kb).toString();
 
       var ref = db.ref('rooms/' + roomId + '/voiceStream').push();
       ref.set({
         sender: S.uid,
         data: b64,
         sr: WAV_RATE,
-        noiseLevel: Math.round(S.sq * 100),  /* 0..100 — текущий уровень помех */
+        noiseLevel: Math.round(S.sq * 100),
         ts: Date.now()
       }).then(function () {
+        /* Статус на ЖК */
+        S.lastSentStatus = 'ОТПР ' + kbStr + 'КБ';
+        clearTimeout(S.lastSentStatusTimer);
+        S.lastSentStatusTimer = setTimeout(function () {
+          S.lastSentStatus = '';
+        }, 1500);
+
         setTimeout(function () {
           ref.remove().catch(function () {});
         }, WAV_TTL_MS);
       }).catch(function (err) {
-        console.warn('sendWavChunk', err);
+        console.warn('sendWavChunk set failed', err);
+        toast('ОШИБКА ОТПРАВКИ');
       });
     } catch (e) {
       console.warn('encodeWav', e);
@@ -1369,11 +1515,7 @@ body::after{
 
   /* ----------------------------------------------------------
      ДИНАМИЧЕСКАЯ ФИЛЬТР-ЦЕПОЧКА ПО УРОВНЮ ПОМЕХ N (0..1)
-
-     0–25%:   мягкий фильтр рации 300–3800 Гц, чистый голос
-     25–65%:  bandpass 1200 Q=1.8, лёгкий перегруз, шум на фоне
-     65–100%: bandpass Q=3.5, сильный перегруз + биткрашер,
-              плотный треск, микро-провалы (срыв шумодава)
+     + DynamicsCompressor лимитер
      ---------------------------------------------------------- */
   function createVoiceChain(N) {
     var ctx = S.audioCtx;
@@ -1400,55 +1542,60 @@ body::after{
     var ws = ctx.createWaveShaper();
     ws.oversample = '2x';
 
+    /* Лимитер: не даёт перегрузить динамик телефона при громком сигнале */
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -12;
+    comp.knee.value = 6;
+    comp.ratio.value = 12;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.25;
+
     var gate = ctx.createGain();
     gate.gain.value = 1;
 
-    /* --- Настройка параметров по N --- */
+    /* Настройка по N */
     if (N < 0.25) {
-      /* Низкий уровень помех: мягкий фильтр рации */
       hp.frequency.value = 300;
       hp.Q.value = 0.7;
       lp.frequency.value = 3800;
       lp.Q.value = 0.7;
-      bp.Q.value = 0.1;             /* bandpass почти прозрачен */
+      bp.Q.value = 0.1;
       peak.gain.value = 3;
       ws.curve = makeCleanCurve();
     } else if (N < 0.65) {
-      /* Средний уровень: bandpass 1200 Q=1.8, лёгкий перегруз */
-      var m = (N - 0.25) / 0.4;   /* 0..1 */
+      var m = (N - 0.25) / 0.4;
       hp.frequency.value = 300 + 200 * m;
       hp.Q.value = 0.7 + 0.8 * m;
       lp.frequency.value = 3800 - 600 * m;
       lp.Q.value = 0.7 + 0.8 * m;
-      bp.Q.value = 0.1 + 1.7 * m;   /* → 1.8 */
+      bp.Q.value = 0.1 + 1.7 * m;
       peak.gain.value = 3 + 5 * m;
       ws.curve = makeDistortionCurve(15 + 30 * m);
     } else {
-      /* Высокий уровень: Q=3.5, сильный перегруз + биткрашер */
-      var h = (N - 0.65) / 0.35;  /* 0..1 */
+      var h = (N - 0.65) / 0.35;
       hp.frequency.value = 500 + 200 * h;
       hp.Q.value = 1.5 + 1.5 * h;
       lp.frequency.value = 3200 - 700 * h;
       lp.Q.value = 1.5 + 1.5 * h;
-      bp.Q.value = 1.8 + 1.7 * h;   /* → 3.5 */
+      bp.Q.value = 1.8 + 1.7 * h;
       peak.gain.value = 8 + 4 * h;
-      /* Смешиваем перегруз с биткрашером */
       ws.curve = makeBitcrushCurve(Math.round(16 - 10 * h));
     }
 
-    /* --- Сборка цепочки --- */
     hp.connect(lp);
     lp.connect(bp);
     bp.connect(peak);
     peak.connect(boost);
     boost.connect(ws);
-    ws.connect(gate);
+    ws.connect(comp);
+    comp.connect(gate);
     gate.connect(S.remoteAnalyser);
 
     return {
       input: hp,
       gate: gate,
-      nodes: [hp, lp, bp, peak, boost, ws, gate],
+      comp: comp,
+      nodes: [hp, lp, bp, peak, boost, ws, comp, gate],
       ws: ws
     };
   }
@@ -1472,14 +1619,11 @@ body::after{
 
     var baseRef = db.ref('rooms/' + roomId + '/voiceStream');
 
-    /* Шаг 1: помечаем все существующие пакеты как проигранные,
-       чтобы старые пакеты из предыдущих сессий не звучали эхом */
     baseRef.limitToLast(20).once('value').then(function (snap) {
       snap.forEach(function (child) {
         S.playedKeys.add(child.key);
       });
 
-      /* Шаг 2: подписываемся на новые пакеты */
       var ref = baseRef.limitToLast(20);
       S.voiceRef = ref;
       trackRef(ref);
@@ -1491,7 +1635,6 @@ body::after{
       });
     }).catch(function (err) {
       console.warn('setupVoiceReceiver', err);
-      /* Фолбэк: прямая подписка */
       var ref = baseRef.limitToLast(20);
       S.voiceRef = ref;
       trackRef(ref);
@@ -1510,11 +1653,9 @@ body::after{
     var d = snap.val();
     if (!d || !d.data) return;
 
-    /* Пропускаем собственные пакеты */
     var senderUid = d.sender || d.from;
     if (senderUid === S.uid) return;
 
-    /* Индикатор "напарник говорит" */
     if (!S.partnerTalking) {
       S.partnerTalking = { uid: senderUid, name: S.partnerName || '—' };
     }
@@ -1525,23 +1666,65 @@ body::after{
     }, 1500);
     updateUIStatus();
 
-    /* --- Эффективный уровень помех: N = max(sender, local) / 100 --- */
     S.lastSenderNoise = d.noiseLevel || 0;
     var senderN = (d.noiseLevel || 0) / 100;
     var localN = S.sq;
     var N = Math.max(senderN, localN);
     setEffectiveNoise(N);
 
-    /* --- Декодирование и воспроизведение --- */
-    try {
-      var arrayBuf = base64ToArrayBuffer(d.data);
-      S.audioCtx.decodeAudioData(arrayBuf).then(function (buffer) {
-        playWavBuffer(buffer, N);
-      }).catch(function (err) {
-        console.warn('decodeAudioData', err);
+    var b64 = d.data;
+
+    /* Принудительный resume на приёме (важно для iOS при первом пакете) */
+    if (S.audioCtx.state !== 'running') {
+      S.audioCtx.resume().then(function () {
+        playPacket(b64, N);
+      }).catch(function () {
+        playPacket(b64, N);
       });
+    } else {
+      playPacket(b64, N);
+    }
+  }
+
+  function playPacket(b64, N) {
+    if (!S.audioCtx) return;
+
+    var arrayBuf;
+    try {
+      arrayBuf = base64ToArrayBuffer(b64);
     } catch (e) {
       console.warn('base64 decode', e);
+      return;
+    }
+
+    /* Запасной ручной парсер 16-bit PCM WAV */
+    var fallback = function () {
+      var parsed = parseWavManual(arrayBuf);
+      if (!parsed) {
+        console.warn('manual WAV parse failed');
+        return;
+      }
+      try {
+        var buffer = S.audioCtx.createBuffer(1, parsed.samples.length, parsed.sampleRate);
+        buffer.copyToChannel(parsed.samples, 0);
+        playWavBuffer(buffer, N);
+      } catch (e) {
+        console.warn('createBuffer failed', e);
+      }
+    };
+
+    /* Основной путь: decodeAudioData */
+    try {
+      var copyBuf = arrayBuf.slice(0);
+      S.audioCtx.decodeAudioData(copyBuf).then(function (buffer) {
+        playWavBuffer(buffer, N);
+      }).catch(function (err) {
+        console.warn('decodeAudioData failed, fallback to manual parser', err);
+        fallback();
+      });
+    } catch (e) {
+      console.warn('decodeAudioData threw', e);
+      fallback();
     }
   }
 
@@ -1549,7 +1732,6 @@ body::after{
     if (!S.audioCtx) return;
     if (!buffer || buffer.duration <= 0) return;
 
-    /* Создаём персональную цепочку с параметрами под N этого пакета */
     var chain = createVoiceChain(N);
     if (!chain) return;
 
@@ -1564,13 +1746,13 @@ body::after{
       startAt = S.nextPlayTime;
     }
 
-    /* --- Микро-провалы (срыв шумодава) при высоком уровне помех --- */
+    /* Микро-провалы (срыв шумодава) при высоком уровне помех */
     if (N > 0.65 && chain.gate) {
       try {
         var dropouts = Math.floor(Math.random() * 3);
         for (var i = 0; i < dropouts; i++) {
           var dropAt = startAt + Math.random() * buffer.duration * 0.75;
-          var dropDur = 0.04 + Math.random() * 0.04;  /* 40–80 мс */
+          var dropDur = 0.04 + Math.random() * 0.04;
           chain.gate.gain.setValueAtTime(1, dropAt);
           chain.gate.gain.linearRampToValueAtTime(0.06, dropAt + 0.006);
           chain.gate.gain.setValueAtTime(0.06, dropAt + dropDur - 0.006);
@@ -1591,7 +1773,6 @@ body::after{
       S.nextPlayTime = now;
     }
 
-    /* Освобождаем цепочку после окончания воспроизведения */
     source.onended = function () {
       setTimeout(function () { disposeChain(chain); }, 120);
     };
@@ -1676,18 +1857,23 @@ body::after{
     $('opCount').textContent = list.length;
   }
 
+  /* Клик по карточке — одновременная разблокировка звука + вызов */
   function onCardClick(uid) {
-    kickAudio();
-    if (S.phase !== 'idle') {
-      toast('ЛИНИЯ ЗАНЯТА');
-      return;
-    }
-    var op = S.ops[uid];
-    if (!op) {
-      toast('ОПЕРАТОР НЕДОСТУПЕН');
-      return;
-    }
-    doStartCall(op);
+    /* Внутри обработчика клика — синхронная инициализация/разблокировка звука */
+    ensureAudio().then(function () {
+      return kickAudio();
+    }).then(function () {
+      if (S.phase !== 'idle') {
+        toast('ЛИНИЯ ЗАНЯТА');
+        return;
+      }
+      var op = S.ops[uid];
+      if (!op) {
+        toast('ОПЕРАТОР НЕДОСТУПЕН');
+        return;
+      }
+      doStartCall(op);
+    });
   }
 
   /* ----------------------------------------------------------
@@ -1792,39 +1978,42 @@ body::after{
   }
 
   /* ----------------------------------------------------------
-     ПРИЁМ
+     ПРИЁМ ВЫЗОВА
+     Мгновенная разблокировка звука внутри обработчика кнопки
      ---------------------------------------------------------- */
   function acceptCall() {
-    kickAudio();
-    if (S.phase !== 'ringing' || !S.incoming) return;
-    var sid = S.sessionId;
-
-    stopRing();
+    /* Синхронная разблокировка звука — критично для iOS */
     ensureAudio().then(function () {
-      return db.ref('sessions/' + sid).update({ status: 'active' });
+      return kickAudio();
     }).then(function () {
-      return db.ref('inbox/' + S.uid + '/' + sid).remove().catch(function () {});
-    }).then(function () {
-      var sessRef = db.ref('sessions/' + sid);
-      S.sessionRef = sessRef;
-      trackRef(sessRef);
+      if (S.phase !== 'ringing' || !S.incoming) return;
+      var sid = S.sessionId;
 
-      sessRef.on('value', function (snap) {
-        var v = snap.val();
-        if (!v || v.status === 'ended' || v.status === 'rejected') {
-          if (S.phase !== 'idle') {
-            toast('СЕАНС ЗАВЕРШЁН');
-            cleanupCall();
-            updateUI();
+      stopRing();
+      return db.ref('sessions/' + sid).update({ status: 'active' }).then(function () {
+        return db.ref('inbox/' + S.uid + '/' + sid).remove().catch(function () {});
+      }).then(function () {
+        var sessRef = db.ref('sessions/' + sid);
+        S.sessionRef = sessRef;
+        trackRef(sessRef);
+
+        sessRef.on('value', function (snap) {
+          var v = snap.val();
+          if (!v || v.status === 'ended' || v.status === 'rejected') {
+            if (S.phase !== 'idle') {
+              toast('СЕАНС ЗАВЕРШЁН');
+              cleanupCall();
+              updateUI();
+            }
           }
-        }
-      });
+        });
 
-      S.phase = 'active';
-      S.incoming = null;
-      updateUI();
-      onCallActive();
-      playBeep('ok');
+        S.phase = 'active';
+        S.incoming = null;
+        updateUI();
+        onCallActive();
+        playBeep('ok');
+      });
     }).catch(function (err) {
       console.warn('acceptCall', err);
       toast('ОШИБКА ПРИЁМА');
@@ -1911,6 +2100,9 @@ body::after{
     S.playedKeys = null;
     S.lastSenderNoise = 0;
     S.effectiveNoise = 0;
+    S.lastSentStatus = '';
+    clearTimeout(S.lastSentStatusTimer);
+    S.lastSentStatusTimer = null;
 
     S.sessionId = null;
     S.role = null;
@@ -1978,7 +2170,10 @@ body::after{
   function updateUIStatus() {
     if (S.phase === 'active') {
       if (S.tx) {
-        $('callStatus').textContent = 'ПЕРЕДАЧА';
+        var pct = Math.round(S.micLevel * 100);
+        var text = 'MIC ' + pct + '%';
+        if (S.lastSentStatus) text += ' · ' + S.lastSentStatus;
+        $('callStatus').textContent = text;
       } else if (S.partnerTalking) {
         var nm = S.partnerTalking.name || S.partnerName || '—';
         $('callStatus').textContent = 'ПРИЁМ: ' + nm;
@@ -2190,13 +2385,17 @@ body::after{
 
     ptt.addEventListener('pointerdown', function (e) {
       e.preventDefault();
-      kickAudio();
-      if (S.phase !== 'active') {
-        toast('НЕТ АКТИВНОГО СЕАНСА');
-        return;
-      }
-      try { ptt.setPointerCapture(e.pointerId); } catch (err) {}
-      startPTT();
+      /* Синхронно разблокируем звук — критично для iOS */
+      ensureAudio().then(function () {
+        return kickAudio();
+      }).then(function () {
+        if (S.phase !== 'active') {
+          toast('НЕТ АКТИВНОГО СЕАНСА');
+          return;
+        }
+        try { ptt.setPointerCapture(e.pointerId); } catch (err) {}
+        startPTT();
+      });
     });
 
     function releaseTx(e) {
@@ -2213,8 +2412,11 @@ body::after{
         var tag = (e.target && e.target.tagName) ? e.target.tagName : '';
         if (tag === 'INPUT' || tag === 'TEXTAREA') return;
         e.preventDefault();
-        kickAudio();
-        if (S.phase === 'active') startPTT();
+        ensureAudio().then(function () {
+          return kickAudio();
+        }).then(function () {
+          if (S.phase === 'active') startPTT();
+        });
       }
     });
     window.addEventListener('keyup', function (e) {
@@ -2222,27 +2424,30 @@ body::after{
     });
 
     $('btnSignal').addEventListener('click', function () {
-      kickAudio();
-      if (S.phase === 'idle') {
-        var firstOp = null;
-        for (var k in S.ops) {
-          if (!Object.prototype.hasOwnProperty.call(S.ops, k)) continue;
-          var o = S.ops[k];
-          if (!o || !o.cs || o.uid === S.uid) continue;
-          if (!firstOp || String(o.cs) < String(firstOp.cs)) {
-            firstOp = o;
+      ensureAudio().then(function () {
+        return kickAudio();
+      }).then(function () {
+        if (S.phase === 'idle') {
+          var firstOp = null;
+          for (var k in S.ops) {
+            if (!Object.prototype.hasOwnProperty.call(S.ops, k)) continue;
+            var o = S.ops[k];
+            if (!o || !o.cs || o.uid === S.uid) continue;
+            if (!firstOp || String(o.cs) < String(firstOp.cs)) {
+              firstOp = o;
+            }
           }
+          if (firstOp) doStartCall(firstOp);
+          else toast('НЕТ ОПЕРАТОРОВ В СЕТИ');
+        } else if (S.phase === 'ringing') {
+          acceptCall();
+        } else if (S.phase === 'active') {
+          playMorse();
+          toast('МОРЗЕ: SOS');
+        } else {
+          toast('ЛИНИЯ ЗАНЯТА');
         }
-        if (firstOp) doStartCall(firstOp);
-        else toast('НЕТ ОПЕРАТОРОВ В СЕТИ');
-      } else if (S.phase === 'ringing') {
-        acceptCall();
-      } else if (S.phase === 'active') {
-        playMorse();
-        toast('МОРЗЕ: SOS');
-      } else {
-        toast('ЛИНИЯ ЗАНЯТА');
-      }
+      });
     });
 
     $('btnTheme').addEventListener('click', function () {
@@ -2274,9 +2479,12 @@ body::after{
       hangup();
     });
     $('btnAccept').addEventListener('click', function () {
-      kickAudio();
-      ensureAudio();
-      acceptCall();
+      /* Кнопка ПРИНЯТЬ — синхронная разблокировка звука внутри клика */
+      ensureAudio().then(function () {
+        return kickAudio();
+      }).then(function () {
+        acceptCall();
+      });
     });
     $('btnDecline').addEventListener('click', function () {
       kickAudio();
@@ -2292,7 +2500,6 @@ body::after{
     setupKnob($('knobSq'), S.sq, function (v) {
       S.sq = v;
       $('lblSq').textContent = 'ПОМЕХИ ' + Math.round(v * 10);
-      /* Локальный шумодав → пересчёт эффективных помех */
       updateEffectiveNoise();
     });
 
@@ -2301,7 +2508,7 @@ body::after{
     $('knobVol').style.setProperty('--ang', (-135 + S.vol * 270) + 'deg');
     $('knobSq').style.setProperty('--ang', (-135 + S.sq * 270) + 'deg');
 
-    /* Глобальная разблокировка iOS + resume */
+    /* Глобальная разблокировка звука на любом действии */
     function globalUnlock() { kickAudio(); }
     document.addEventListener('touchstart', globalUnlock, { capture: true, passive: true });
     document.addEventListener('pointerdown', globalUnlock, { capture: true });
@@ -2311,7 +2518,7 @@ body::after{
     setInterval(updateAudioIndicator, 500);
     setInterval(function () {
       if (S.phase === 'active') updateUIStatus();
-    }, 400);
+    }, 300);
   }
 
   /* ----------------------------------------------------------
