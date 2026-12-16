@@ -341,9 +341,10 @@ body::after{
 .lcd-status{
   position:relative; z-index:1;
   display:flex; align-items:center; justify-content:space-between;
+  gap:8px;
   flex:0 0 auto;
   font-size:11px;
-  letter-spacing:.10em;
+  letter-spacing:.08em;
   padding-bottom:6px;
   margin-bottom:8px;
   border-bottom:1px solid var(--lcd-line);
@@ -365,9 +366,35 @@ body::after{
   background:var(--lcd-fg);
   box-shadow:0 0 6px var(--lcd-glow);
 }
-.chan{ font-size:11px; letter-spacing:.16em; opacity:.9; }
+.chan{ font-size:10px; letter-spacing:.14em; opacity:.85; }
 .batt{ display:inline-flex; align-items:center; gap:4px; font-size:11px; }
 .batt i{ font-size:12px; }
+
+/* Индикатор аудиосистемы */
+.audio-ind{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:9px;
+  letter-spacing:.10em;
+  font-weight:800;
+  color:var(--lcd-dim);
+  padding:2px 6px;
+  border-radius:4px;
+  border:1px solid var(--lcd-line);
+  transition:color .25s ease, border-color .25s ease, background .25s ease;
+  white-space:nowrap;
+}
+.audio-ind i{ font-size:9px; }
+.audio-ind.active{
+  color:var(--lcd-fg);
+  border-color:var(--lcd-fg);
+  background:rgba(128,128,128,.10);
+  text-shadow:0 0 6px var(--lcd-glow);
+}
+.audio-ind.active i{
+  text-shadow:0 0 8px var(--lcd-glow);
+}
 
 .lcd-main{
   position:relative; z-index:1;
@@ -399,7 +426,7 @@ body::after{
 .lcd-h b{ color:var(--lcd-fg); }
 
 /* ============================================================
-   КАРТОЧКИ ОПЕРАТОРОВ (КЛИК = ВЫЗОВ)
+   КАРТОЧКИ ОПЕРАТОРОВ
    ============================================================ */
 .op-list{
   display:flex;
@@ -584,7 +611,7 @@ body::after{
 }
 .lcd-btn.decline{ opacity:.82; }
 
-/* Осциллограмма (увеличена) */
+/* Осциллограмма */
 #scope{
   position:relative; z-index:1;
   display:block;
@@ -882,6 +909,7 @@ body::after{
   .op-card{ padding:12px 12px; font-size:14px; min-height:52px; }
   .op-hint{ display:none; }
   .lcd-btn{ padding:8px 14px; font-size:10.5px; }
+  .audio-ind{ font-size:8px; padding:2px 5px; }
 }
 @media (max-height:680px) and (min-width:421px){
   .stage{ padding-top:80px; padding-bottom:26px; }
@@ -926,7 +954,11 @@ body::after{
 
         <div class="lcd-status">
           <span class="bars" id="sigBars"><i></i><i></i><i></i><i></i></span>
-          <span class="chan">КАНАЛ 07</span>
+          <span class="chan">CH 07</span>
+          <span class="audio-ind" id="audioInd" title="Состояние аудиосистемы">
+            <i class="fa-solid fa-volume-high"></i>
+            <span id="audioIndText">АУДИО</span>
+          </span>
           <span class="batt"><i class="fa-solid fa-battery-three-quarters"></i><b id="battVal">--%</b></span>
         </div>
 
@@ -1016,7 +1048,7 @@ body::after{
   </div>
 </div>
 
-<!-- Скрытый аудио-элемент для мобильных браузеров -->
+<!-- Скрытый аудио-элемент (страховка на мобильных) -->
 <audio id="remoteAudio" autoplay playsinline style="position:absolute;width:0;height:0;opacity:0;pointer-events:none;"></audio>
 
 <div class="toast" id="toast"></div>
@@ -1030,7 +1062,7 @@ body::after{
 
 <script>
 /* ============================================================
-   «ВОЛНА-Р» · ЯДРО ПРИЛОЖЕНИЯ
+   «ВОЛНА-Р» · ЯДРО · WAV-PCM ЧЕРЕЗ FIREBASE
    ============================================================ */
 (function () {
   'use strict';
@@ -1053,28 +1085,13 @@ body::after{
   var db = firebase.database();
 
   /* ----------------------------------------------------------
-     ICE · STUN + TURN (пробиваем мобильный интернет)
+     КОНСТАНТЫ
      ---------------------------------------------------------- */
-  var ICE = {
-    iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' },
-      {
-        urls: [
-          'turn:openrelay.metered.ca:80',
-          'turn:openrelay.metered.ca:443',
-          'turn:openrelay.metered.ca:443?transport=tcp'
-        ],
-        username: 'openrelayproject',
-        credential: 'openrelayproject'
-      }
-    ],
-    iceTransportPolicy: 'all'
-  };
+  var WAV_RATE = 16000;          // Целевая частота дискретизации
+  var WAV_CHUNK_MS = 450;        // Отправка WAV каждые 450 мс
+  var WAV_TTL_MS = 6000;         // Время жизни пакета в Firebase
+  var RADIO_GAIN = 2.2;          // Усиление динамика рации
 
-  /* ----------------------------------------------------------
-     ПОЗЫВНЫЕ
-     ---------------------------------------------------------- */
   var CALLSIGNS = [
     'СОКОЛ', 'ГРОМ', 'БУРАН', 'ТАЙГА', 'ВЬЮГА', 'КОРШУН', 'БАРС', 'ФИЛИН',
     'ТУНДРА', 'АРГОН', 'ЗЕНИТ', 'КЕДР', 'ОРИОН', 'ПУЛЬСАР', 'МЕТЕЛЬ',
@@ -1092,47 +1109,51 @@ body::after{
     uid: null,
     callsign: '',
     ops: {},
-    selected: null,
     partnerName: '',
     partnerUid: null,
 
-    pc: null,
-    localStream: null,
-    remoteStream: null,
-
     sessionId: null,
-    role: null,
-    phase: 'idle',
+    role: null,               // 'caller' | 'callee'
+    phase: 'idle',            // 'idle' | 'calling' | 'ringing' | 'active'
     incoming: null,
-    answerApplied: false,
+
     tx: false,
-
+    micLevel: 0,
     partnerTalking: null,
-    fallbackEnabled: false,
-    fallbackTimeout: null,
-    fallbackMR: null,
-    voicePacketsRef: null,
-    talkingRef: null,
+    partnerTalkingTimer: null,
 
+    /* Аудио-граф */
+    audioCtx: null,
+    masterGain: null,
+    noiseSource: null,
+    noiseGain: null,
+    filterChain: null,        // { input, output, nodes }
+    remoteAnalyser: null,
+
+    /* PTT-захват */
+    localStream: null,
+    pttSrc: null,
+    pttProc: null,
+    pttSilent: null,
+    pttChunks: null,
+    pttSendTimer: null,
+
+    /* Приём WAV */
+    voiceRef: null,
+    nextPlayTime: 0,
+
+    /* Прочее */
     detachers: [],
     sessionRef: null,
-
-    lcdMode: 'amber',
-    theme: 'graphite',
+    talkingRef: null,
+    ringTimer: null,
+    micPermission: undefined,
+    audioUnlocked: false,
 
     vol: 0.72,
     sq: 0.30,
-
-    /* Аудио-граф */
-    filterChain: null,
-    p2pAudioSrc: null,
-    localAudioSrc: null,
-    noiseSource: null,
-    noiseGain: null,
-    masterGain: null,
-    audioCtx: null,
-    localAnalyser: null,
-    remoteAnalyser: null
+    lcdMode: 'amber',
+    theme: 'graphite'
   };
 
   /* ----------------------------------------------------------
@@ -1208,13 +1229,17 @@ body::after{
         toast('АУДИО НЕ ПОДДЕРЖИВАЕТСЯ');
         return Promise.resolve();
       }
-      S.audioCtx = new AC();
+      try {
+        S.audioCtx = new AC();
+      } catch (e) {
+        S.audioCtx = new AC();
+      }
 
       S.masterGain = S.audioCtx.createGain();
       S.masterGain.gain.value = 0.12 + S.vol * 0.88;
       S.masterGain.connect(S.audioCtx.destination);
 
-      /* Постоянный фоновый шум (регулируется Sq) */
+      /* Фоновый эфирный шум */
       S.noiseSource = S.audioCtx.createBufferSource();
       S.noiseSource.buffer = makeNoiseBuffer(S.audioCtx);
       S.noiseSource.loop = true;
@@ -1224,7 +1249,7 @@ body::after{
 
       S.noiseSource.connect(S.noiseGain);
       S.noiseGain.connect(S.masterGain);
-      S.noiseSource.start(0);
+      try { S.noiseSource.start(0); } catch (e) {}
     }
 
     if (S.audioCtx.state === 'suspended') {
@@ -1233,14 +1258,25 @@ body::after{
     return Promise.resolve();
   }
 
-  /* Агрессивный resume — вызывать на любом действии пользователя */
+  /* Агрессивный resume + iOS unlock (пустой буфер) */
   function kickAudio() {
-    if (S.audioCtx) {
-      if (S.audioCtx.state !== 'running') {
-        S.audioCtx.resume().catch(function () {});
-      }
-    } else {
+    if (!S.audioCtx) {
       ensureAudio();
+      return;
+    }
+    if (S.audioCtx.state === 'suspended') {
+      S.audioCtx.resume().catch(function () {});
+    }
+    /* iOS: проигрывание пустого буфера разблокирует вывод звука */
+    if (!S.audioUnlocked) {
+      try {
+        var buf = S.audioCtx.createBuffer(1, 1, 22050);
+        var src = S.audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(S.audioCtx.destination);
+        src.start(0);
+        S.audioUnlocked = true;
+      } catch (e) {}
     }
   }
 
@@ -1266,7 +1302,8 @@ body::after{
   }
 
   /* ----------------------------------------------------------
-     АУДИО · ФИЛЬТР-ЦЕПОЧКА РАЦИИ
+     ФИЛЬТР-ЦЕПОЧКА РАЦИИ
+     hp → lp → peak → shelf → boost(2.2) → waveshaper → analyser → master
      ---------------------------------------------------------- */
   function setupFilterChain() {
     if (!S.audioCtx) return false;
@@ -1293,25 +1330,30 @@ body::after{
     shelf.frequency.value = 500;
     shelf.gain.value = -4;
 
+    var boost = S.audioCtx.createGain();
+    boost.gain.value = RADIO_GAIN;
+
     var ws = S.audioCtx.createWaveShaper();
     ws.curve = makeDistortionCurve(24);
     ws.oversample = '2x';
 
-    S.remoteAnalyser = S.audioCtx.createAnalyser();
-    S.remoteAnalyser.fftSize = 1024;
-    S.remoteAnalyser.smoothingTimeConstant = 0.55;
+    var analyser = S.audioCtx.createAnalyser();
+    analyser.fftSize = 1024;
+    analyser.smoothingTimeConstant = 0.55;
 
     hp.connect(lp);
     lp.connect(peak);
     peak.connect(shelf);
-    shelf.connect(ws);
-    ws.connect(S.remoteAnalyser);
-    S.remoteAnalyser.connect(S.masterGain);
+    shelf.connect(boost);
+    boost.connect(ws);
+    ws.connect(analyser);
+    analyser.connect(S.masterGain);
 
+    S.remoteAnalyser = analyser;
     S.filterChain = {
       input: hp,
-      output: S.remoteAnalyser,
-      nodes: [hp, lp, peak, shelf, ws, S.remoteAnalyser]
+      output: analyser,
+      nodes: [hp, lp, peak, shelf, boost, ws, analyser]
     };
     return true;
   }
@@ -1325,54 +1367,80 @@ body::after{
     S.remoteAnalyser = null;
   }
 
-  function attachP2PAudio(stream) {
-    if (!S.audioCtx) return;
-    if (!stream) return;
-    if (!setupFilterChain()) return;
-    try {
-      var src = S.audioCtx.createMediaStreamSource(stream);
-      src.connect(S.filterChain.input);
-      S.p2pAudioSrc = src;
-    } catch (e) {
-      console.warn('attachP2P', e);
+  /* ----------------------------------------------------------
+     WAV · ENCODE / DECODE
+     ---------------------------------------------------------- */
+  function writeString(view, offset, str) {
+    for (var i = 0; i < str.length; i++) {
+      view.setUint8(offset + i, str.charCodeAt(i));
     }
   }
 
-  function attachLocalAnalyser(stream) {
-    if (!S.audioCtx || !stream) return;
-    try {
-      var src = S.audioCtx.createMediaStreamSource(stream);
-      S.localAnalyser = S.audioCtx.createAnalyser();
-      S.localAnalyser.fftSize = 1024;
-      S.localAnalyser.smoothingTimeConstant = 0.5;
-      src.connect(S.localAnalyser);
-      S.localAudioSrc = src;
-    } catch (e) {
-      console.warn('attachLocal', e);
+  function encodeWAV(samples, sampleRate) {
+    var numSamples = samples.length;
+    var buffer = new ArrayBuffer(44 + numSamples * 2);
+    var view = new DataView(buffer);
+
+    writeString(view, 0, 'RIFF');
+    view.setUint32(4, 36 + numSamples * 2, true);
+    writeString(view, 8, 'WAVE');
+
+    writeString(view, 12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);              // PCM
+    view.setUint16(22, 1, true);              // mono
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true); // byteRate
+    view.setUint16(32, 2, true);              // blockAlign
+    view.setUint16(34, 16, true);             // bitsPerSample
+
+    writeString(view, 36, 'data');
+    view.setUint32(40, numSamples * 2, true);
+
+    var offset = 44;
+    for (var i = 0; i < numSamples; i++) {
+      var s = samples[i];
+      if (s > 1) s = 1;
+      else if (s < -1) s = -1;
+      view.setInt16(offset + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
     }
+
+    return new Uint8Array(buffer);
   }
 
-  function detachLocalAnalyser() {
-    if (S.localAudioSrc) {
-      try { S.localAudioSrc.disconnect(); } catch (e) {}
-      S.localAudioSrc = null;
+  function arrayToBase64(bytes) {
+    var binary = '';
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
     }
-    S.localAnalyser = null;
+    return btoa(binary);
   }
 
-  function playFallbackBuffer(float32, sampleRate) {
-    if (!S.audioCtx) return;
-    if (!setupFilterChain()) return;
-    try {
-      var buffer = S.audioCtx.createBuffer(1, float32.length, sampleRate);
-      buffer.copyToChannel(float32, 0);
-      var source = S.audioCtx.createBufferSource();
-      source.buffer = buffer;
-      source.connect(S.filterChain.input);
-      source.start();
-    } catch (e) {
-      console.warn('playFallback', e);
+  function base64ToArrayBuffer(b64) {
+    var binary = atob(b64);
+    var len = binary.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  /* ----------------------------------------------------------
+     DOWNSAMPLE (линейная интерполяция)
+     ---------------------------------------------------------- */
+  function downsample(buffer, fromRate, toRate) {
+    if (fromRate === toRate) return buffer;
+    var ratio = fromRate / toRate;
+    var newLength = Math.max(1, Math.round(buffer.length / ratio));
+    var result = new Float32Array(newLength);
+    for (var i = 0; i < newLength; i++) {
+      var idx = i * ratio;
+      var idx0 = Math.floor(idx);
+      var idx1 = Math.min(idx0 + 1, buffer.length - 1);
+      var frac = idx - idx0;
+      result[i] = buffer[idx0] * (1 - frac) + buffer[idx1] * frac;
     }
+    return result;
   }
 
   /* ----------------------------------------------------------
@@ -1412,7 +1480,7 @@ body::after{
   }
 
   /* ----------------------------------------------------------
-     МИКРОФОН
+     МИКРОФОН · ПОЛУЧЕНИЕ
      ---------------------------------------------------------- */
   function getMic() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -1429,49 +1497,252 @@ body::after{
     });
   }
 
-  /* ----------------------------------------------------------
-     BASE64 · INT16
-     ---------------------------------------------------------- */
-  function arrayToBase64(bytes) {
-    var binary = '';
-    var chunk = 0x8000;
-    for (var i = 0; i < bytes.length; i += chunk) {
-      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  /* Запрос разрешения при входе (для запоминания в браузере) */
+  function warmUpMicPermission() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      S.micPermission = false;
+      return;
     }
-    return btoa(binary);
-  }
-
-  function base64ToArray(b64) {
-    var binary = atob(b64);
-    var bytes = new Uint8Array(binary.length);
-    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return bytes;
-  }
-
-  /* ----------------------------------------------------------
-     WEBRTC · ICE-ОЧЕРЕДЬ
-     ---------------------------------------------------------- */
-  function handleIce(pc, cand) {
-    if (!pc || !cand) return;
-    if (!pc.remoteDescription || !pc.remoteDescription.type) {
-      if (!pc.__q) pc.__q = [];
-      pc.__q.push(cand);
-    } else {
-      try {
-        pc.addIceCandidate(new RTCIceCandidate(cand)).catch(function () {});
-      } catch (e) {}
-    }
-  }
-
-  function flushIce(pc) {
-    if (!pc || !pc.__q) return;
-    var q = pc.__q;
-    pc.__q = [];
-    q.forEach(function (c) {
-      try {
-        pc.addIceCandidate(new RTCIceCandidate(c)).catch(function () {});
-      } catch (e) {}
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      S.micPermission = true;
+    }).catch(function () {
+      S.micPermission = false;
     });
+  }
+
+  /* ----------------------------------------------------------
+     PTT · ЗАХВАТ И ОТПРАВКА WAV
+     ---------------------------------------------------------- */
+  function startPTT() {
+    if (S.phase !== 'active') {
+      toast('НЕТ АКТИВНОГО СЕАНСА');
+      return;
+    }
+    if (S.tx) return;
+
+    ensureAudio().then(function () {
+      kickAudio();
+
+      if (S.audioCtx && S.audioCtx.state === 'suspended') {
+        return S.audioCtx.resume().catch(function () {});
+      }
+      return null;
+    }).then(function () {
+      return getMic();
+    }).then(function (stream) {
+      S.localStream = stream;
+      S.tx = true;
+      S.pttChunks = [];
+
+      var ctx = S.audioCtx;
+      var src = ctx.createMediaStreamSource(stream);
+      var proc = ctx.createScriptProcessor(4096, 1, 1);
+
+      /* Нулевой gain, чтобы процессор работал без обратной связи */
+      var silent = ctx.createGain();
+      silent.gain.value = 0;
+
+      src.connect(proc);
+      proc.connect(silent);
+      silent.connect(ctx.destination);
+
+      var srcRate = ctx.sampleRate;
+
+      proc.onaudioprocess = function (e) {
+        if (!S.tx) return;
+        var input = e.inputBuffer.getChannelData(0);
+
+        /* Уровень микрофона для индикатора */
+        var sum = 0;
+        for (var i = 0; i < input.length; i++) sum += input[i] * input[i];
+        S.micLevel = Math.min(1, Math.sqrt(sum / input.length) * 4);
+
+        /* Даунсэмплинг до 16 кГц */
+        var ds = downsample(input, srcRate, WAV_RATE);
+        for (var j = 0; j < ds.length; j++) {
+          S.pttChunks.push(ds[j]);
+        }
+      };
+
+      S.pttSrc = src;
+      S.pttProc = proc;
+      S.pttSilent = silent;
+
+      /* Отправка WAV каждые 450 мс */
+      S.pttSendTimer = setInterval(function () {
+        if (!S.tx) return;
+        if (!S.pttChunks || S.pttChunks.length === 0) return;
+        sendWavChunk(S.pttChunks);
+        S.pttChunks = [];
+      }, WAV_CHUNK_MS);
+
+      /* Оповещение напарника «я говорю» */
+      if (S.sessionId) {
+        db.ref('sessions/' + S.sessionId + '/talking')
+          .set({ uid: S.uid, name: S.callsign })
+          .catch(function () {});
+      }
+
+      $('ptt').classList.add('active');
+      updateLED();
+      updateUIStatus();
+      updateNoiseLevel();
+      playBeep('tx');
+    }).catch(function (err) {
+      console.warn('startPTT', err);
+      toast('МИКРОФОН НЕДОСТУПЕН');
+    });
+  }
+
+  function stopPTT() {
+    if (!S.tx) return;
+
+    /* Останавливаем приём новых данных */
+    if (S.pttProc) {
+      S.pttProc.onaudioprocess = null;
+    }
+
+    /* Отправляем финальный фрагмент */
+    if (S.pttChunks && S.pttChunks.length > 0) {
+      sendWavChunk(S.pttChunks);
+      S.pttChunks = [];
+    }
+
+    if (S.pttSendTimer) {
+      clearInterval(S.pttSendTimer);
+      S.pttSendTimer = null;
+    }
+
+    /* Отключаем узлы */
+    if (S.pttProc) { try { S.pttProc.disconnect(); } catch (e) {} }
+    if (S.pttSrc) { try { S.pttSrc.disconnect(); } catch (e) {} }
+    if (S.pttSilent) { try { S.pttSilent.disconnect(); } catch (e) {} }
+
+    /* Останавливаем треки — iPhone возвращается в режим громкого динамика */
+    if (S.localStream) {
+      try {
+        S.localStream.getTracks().forEach(function (t) { t.stop(); });
+      } catch (e) {}
+    }
+
+    S.pttProc = null;
+    S.pttSrc = null;
+    S.pttSilent = null;
+    S.localStream = null;
+    S.pttChunks = null;
+    S.tx = false;
+    S.micLevel = 0;
+
+    if (S.sessionId) {
+      db.ref('sessions/' + S.sessionId + '/talking').remove().catch(function () {});
+    }
+
+    $('ptt').classList.remove('active');
+    updateLED();
+    updateUIStatus();
+    updateNoiseLevel();
+  }
+
+  function sendWavChunk(floatSamples) {
+    if (!S.sessionId || !floatSamples || floatSamples.length === 0) return;
+    if (floatSamples.length < 160) return; /* слишком короткий — пропускаем */
+
+    try {
+      var wav = encodeWAV(floatSamples, WAV_RATE);
+      var b64 = arrayToBase64(wav);
+
+      var ref = db.ref('sessions/' + S.sessionId + '/voiceStream').push();
+      ref.set({
+        from: S.uid,
+        data: b64,
+        sr: WAV_RATE,
+        ts: Date.now()
+      }).then(function () {
+        setTimeout(function () {
+          ref.remove().catch(function () {});
+        }, WAV_TTL_MS);
+      }).catch(function (err) {
+        console.warn('sendWavChunk', err);
+      });
+    } catch (e) {
+      console.warn('encodeWav', e);
+    }
+  }
+
+  /* ----------------------------------------------------------
+     ПРИЁМ WAV И ВОСПРОИЗВЕДЕНИЕ
+     ---------------------------------------------------------- */
+  function setupVoiceReceiver() {
+    if (!S.sessionId) return;
+    if (S.voiceRef) return;
+
+    var ref = db.ref('sessions/' + S.sessionId + '/voiceStream').limitToLast(20);
+    S.voiceRef = ref;
+    trackRef(ref);
+
+    ref.on('child_added', function (snap) {
+      if (S.phase !== 'active') return;
+      if (!S.audioCtx) return;
+
+      var d = snap.val();
+      if (!d || !d.data) return;
+      if (d.from === S.uid) return;
+
+      /* Устаревшие пакеты пропускаем */
+      if (d.ts && (Date.now() - d.ts > 3000)) return;
+
+      /* Индикатор «напарник говорит» */
+      if (!S.partnerTalking) {
+        S.partnerTalking = { uid: d.from, name: S.partnerName || '—' };
+      }
+      clearTimeout(S.partnerTalkingTimer);
+      S.partnerTalkingTimer = setTimeout(function () {
+        S.partnerTalking = null;
+        updateUIStatus();
+      }, 1500);
+      updateUIStatus();
+
+      try {
+        var arrayBuf = base64ToArrayBuffer(d.data);
+        S.audioCtx.decodeAudioData(arrayBuf).then(function (buffer) {
+          playWavBuffer(buffer);
+        }).catch(function (err) {
+          console.warn('decodeAudioData', err);
+        });
+      } catch (e) {
+        console.warn('base64 decode', e);
+      }
+    });
+  }
+
+  function playWavBuffer(buffer) {
+    if (!S.audioCtx) return;
+    if (!setupFilterChain()) return;
+    if (!buffer || buffer.duration <= 0) return;
+
+    try {
+      var source = S.audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(S.filterChain.input);
+
+      var now = S.audioCtx.currentTime;
+      var startAt = now;
+
+      if (S.nextPlayTime && S.nextPlayTime > now && S.nextPlayTime < now + 0.8) {
+        startAt = S.nextPlayTime;
+      }
+
+      source.start(startAt);
+      S.nextPlayTime = startAt + buffer.duration;
+
+      /* Если очередь убежала вперёд — сбрасываем */
+      if (S.nextPlayTime > now + 2.0) {
+        S.nextPlayTime = now;
+      }
+    } catch (e) {
+      console.warn('playWavBuffer', e);
+    }
   }
 
   /* ----------------------------------------------------------
@@ -1488,7 +1759,7 @@ body::after{
     });
     S.detachers = [];
     S.sessionRef = null;
-    S.voicePacketsRef = null;
+    S.voiceRef = null;
     S.talkingRef = null;
   }
 
@@ -1593,7 +1864,6 @@ body::after{
         S.incoming = d;
         S.partnerName = d.callerName || '—';
         S.partnerUid = d.caller;
-        S.answerApplied = false;
 
         updateUI();
         startRing();
@@ -1601,152 +1871,74 @@ body::after{
     });
   }
 
-  var ringTimer = null;
   function startRing() {
     stopRing();
     playBeep('ring');
-    ringTimer = setInterval(function () { playBeep('ring'); }, 1700);
+    S.ringTimer = setInterval(function () { playBeep('ring'); }, 1700);
   }
+
   function stopRing() {
-    if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+    if (S.ringTimer) {
+      clearInterval(S.ringTimer);
+      S.ringTimer = null;
+    }
   }
 
   /* ----------------------------------------------------------
-     ЗАПУСК ВЫЗОВА (ИНИЦИАТОР)
+     ЗАПУСК ВЫЗОВА
      ---------------------------------------------------------- */
   function doStartCall(target) {
-    ensureAudio().then(function () {
-      kickAudio();
+    S.phase = 'calling';
+    S.role = 'caller';
+    S.partnerName = target.cs;
+    S.partnerUid = target.uid;
 
-      S.phase = 'calling';
-      S.role = 'caller';
-      S.partnerName = target.cs;
-      S.partnerUid = target.uid;
-      S.answerApplied = false;
+    var sid = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    S.sessionId = sid;
 
-      var sid = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-      S.sessionId = sid;
+    db.ref('sessions/' + sid).set({
+      caller: S.uid,
+      callerName: S.callsign,
+      callee: target.uid,
+      calleeName: target.cs,
+      status: 'ringing',
+      createdAt: firebase.database.ServerValue.TIMESTAMP
+    }).then(function () {
+      return db.ref('inbox/' + target.uid + '/' + sid).set(true);
+    }).then(function () {
+      var sessRef = db.ref('sessions/' + sid);
+      S.sessionRef = sessRef;
+      trackRef(sessRef);
 
-      var pc = new RTCPeerConnection(ICE);
-      S.pc = pc;
+      sessRef.on('value', function (snap) {
+        var d = snap.val();
+        if (!d) return;
 
-      var micPromise;
-      try {
-        micPromise = getMic();
-      } catch (e) {
-        micPromise = Promise.reject(e);
-      }
-
-      return micPromise.then(function (stream) {
-        S.localStream = stream;
-        stream.getAudioTracks().forEach(function (t) {
-          t.enabled = false;
-          pc.addTrack(t, stream);
-        });
-        attachLocalAnalyser(stream);
-      }).catch(function () {
-        toast('МИКРОФОН НЕДОСТУПЕН');
-      }).then(function () {
-        pc.onicecandidate = function (e) {
-          if (e.candidate) {
-            db.ref('sessions/' + sid + '/callerIce').push(e.candidate.toJSON()).catch(function () {});
-          }
-        };
-        pc.ontrack = function (e) {
-          try {
-            var stream = (e.streams && e.streams[0]) ? e.streams[0] : new MediaStream([e.track]);
-            S.remoteStream = stream;
-
-            var ra = $('remoteAudio');
-            if (ra) {
-              try {
-                ra.srcObject = stream;
-                ra.muted = true;
-                ra.play().catch(function () {});
-              } catch (err) {}
-            }
-
-            attachP2PAudio(stream);
-            updateNoiseLevel();
-          } catch (err) { console.warn(err); }
-        };
-        pc.onconnectionstatechange = function () {
-          if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
-            /* P2P упал — включаем резерв */
-            S.fallbackEnabled = true;
-            toast('РЕЗЕРВНЫЙ КАНАЛ');
-          } else if (pc.connectionState === 'connected') {
-            S.fallbackEnabled = false;
-          }
-        };
-
-        return pc.createOffer({ offerToReceiveAudio: true });
-      }).then(function (offer) {
-        return pc.setLocalDescription(offer).then(function () { return offer; });
-      }).then(function (offer) {
-        return db.ref('sessions/' + sid).set({
-          caller: S.uid,
-          callerName: S.callsign,
-          callee: target.uid,
-          calleeName: target.cs,
-          offer: { type: offer.type, sdp: offer.sdp },
-          status: 'ringing',
-          createdAt: firebase.database.ServerValue.TIMESTAMP
-        }).then(function () {
-          return db.ref('inbox/' + target.uid + '/' + sid).set(true);
-        });
-      }).then(function () {
-        var sessRef = db.ref('sessions/' + sid);
-        S.sessionRef = sessRef;
-        trackRef(sessRef);
-
-        sessRef.on('value', function (snap) {
-          var d = snap.val();
-          if (!d) return;
-
-          if (d.answer && !S.answerApplied && S.pc) {
-            S.answerApplied = true;
-            S.pc.setRemoteDescription(new RTCSessionDescription(d.answer))
-              .then(function () {
-                flushIce(S.pc);
-                S.phase = 'active';
-                updateUI();
-                updateNoiseLevel();
-                playBeep('ok');
-                onCallActive();
-              })
-              .catch(function (err) { console.warn('setRemote', err); });
-          }
-
-          if (d.status === 'rejected') {
-            toast('ВЫЗОВ ОТКЛОНЁН');
-            stopRing();
+        if (d.status === 'active' && S.phase === 'calling') {
+          S.phase = 'active';
+          updateUI();
+          onCallActive();
+          playBeep('ok');
+        } else if (d.status === 'rejected') {
+          toast('ВЫЗОВ ОТКЛОНЁН');
+          cleanupCall();
+          updateUI();
+        } else if (d.status === 'ended') {
+          if (S.phase !== 'idle') {
+            toast('СЕАНС ЗАВЕРШЁН');
             cleanupCall();
             updateUI();
-          } else if (d.status === 'ended') {
-            if (S.phase !== 'idle') {
-              toast('СЕАНС ЗАВЕРШЁН');
-              stopRing();
-              cleanupCall();
-              updateUI();
-            }
           }
-        });
-
-        var iceRef = sessRef.child('calleeIce');
-        trackRef(iceRef);
-        iceRef.on('child_added', function (s) {
-          handleIce(S.pc, s.val());
-        });
-
-        updateUI();
-        playBeep('call');
-      }).catch(function (err) {
-        console.warn('doStartCall', err);
-        toast('ОШИБКА УСТАНОВКИ СВЯЗИ');
-        cleanupCall();
-        updateUI();
+        }
       });
+
+      updateUI();
+      playBeep('call');
+    }).catch(function (err) {
+      console.warn('doStartCall', err);
+      toast('ОШИБКА УСТАНОВКИ СВЯЗИ');
+      cleanupCall();
+      updateUI();
     });
   }
 
@@ -1757,110 +1949,43 @@ body::after{
     kickAudio();
     if (S.phase !== 'ringing' || !S.incoming) return;
     var sid = S.sessionId;
-    var d = S.incoming;
 
     stopRing();
     ensureAudio().then(function () {
-      var pc = new RTCPeerConnection(ICE);
-      S.pc = pc;
+      return db.ref('sessions/' + sid).update({ status: 'active' });
+    }).then(function () {
+      return db.ref('inbox/' + S.uid + '/' + sid).remove().catch(function () {});
+    }).then(function () {
+      var sessRef = db.ref('sessions/' + sid);
+      S.sessionRef = sessRef;
+      trackRef(sessRef);
 
-      var micPromise;
-      try { micPromise = getMic(); }
-      catch (e) { micPromise = Promise.reject(e); }
-
-      return micPromise.then(function (stream) {
-        S.localStream = stream;
-        stream.getAudioTracks().forEach(function (t) {
-          t.enabled = false;
-          pc.addTrack(t, stream);
-        });
-        attachLocalAnalyser(stream);
-      }).catch(function () {
-        toast('МИКРОФОН НЕДОСТУПЕН');
-      }).then(function () {
-        pc.onicecandidate = function (e) {
-          if (e.candidate) {
-            db.ref('sessions/' + sid + '/calleeIce').push(e.candidate.toJSON()).catch(function () {});
+      sessRef.on('value', function (snap) {
+        var v = snap.val();
+        if (!v || v.status === 'ended' || v.status === 'rejected') {
+          if (S.phase !== 'idle') {
+            toast('СЕАНС ЗАВЕРШЁН');
+            cleanupCall();
+            updateUI();
           }
-        };
-        pc.ontrack = function (e) {
-          try {
-            var stream = (e.streams && e.streams[0]) ? e.streams[0] : new MediaStream([e.track]);
-            S.remoteStream = stream;
-
-            var ra = $('remoteAudio');
-            if (ra) {
-              try {
-                ra.srcObject = stream;
-                ra.muted = true;
-                ra.play().catch(function () {});
-              } catch (err) {}
-            }
-
-            attachP2PAudio(stream);
-            updateNoiseLevel();
-          } catch (err) { console.warn(err); }
-        };
-        pc.onconnectionstatechange = function () {
-          if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
-            S.fallbackEnabled = true;
-            toast('РЕЗЕРВНЫЙ КАНАЛ');
-          } else if (pc.connectionState === 'connected') {
-            S.fallbackEnabled = false;
-          }
-        };
-
-        return pc.setRemoteDescription(new RTCSessionDescription(d.offer));
-      }).then(function () {
-        flushIce(pc);
-        return pc.createAnswer();
-      }).then(function (answer) {
-        return pc.setLocalDescription(answer).then(function () { return answer; });
-      }).then(function (answer) {
-        return db.ref('sessions/' + sid).update({
-          answer: { type: answer.type, sdp: answer.sdp },
-          status: 'active'
-        });
-      }).then(function () {
-        var sessRef = db.ref('sessions/' + sid);
-        S.sessionRef = sessRef;
-        trackRef(sessRef);
-
-        sessRef.on('value', function (snap) {
-          var v = snap.val();
-          if (!v || v.status === 'ended' || v.status === 'rejected') {
-            if (S.phase !== 'idle') {
-              toast('СЕАНС ЗАВЕРШЁН');
-              cleanupCall();
-              updateUI();
-            }
-          }
-        });
-
-        var iceRef = sessRef.child('callerIce');
-        trackRef(iceRef);
-        iceRef.on('child_added', function (s) {
-          handleIce(S.pc, s.val());
-        });
-
-        db.ref('inbox/' + S.uid + '/' + sid).remove().catch(function () {});
-
-        S.phase = 'active';
-        S.incoming = null;
-        updateUI();
-        updateNoiseLevel();
-        playBeep('ok');
-        onCallActive();
-      }).catch(function (err) {
-        console.warn('acceptCall', err);
-        toast('ОШИБКА ПРИЁМА');
-        cleanupCall();
-        updateUI();
+        }
       });
+
+      S.phase = 'active';
+      S.incoming = null;
+      updateUI();
+      onCallActive();
+      playBeep('ok');
+    }).catch(function (err) {
+      console.warn('acceptCall', err);
+      toast('ОШИБКА ПРИЁМА');
+      cleanupCall();
+      updateUI();
     });
   }
 
   function declineCall() {
+    kickAudio();
     var sid = S.sessionId;
     stopRing();
     if (sid) {
@@ -1874,7 +1999,7 @@ body::after{
   }
 
   /* ----------------------------------------------------------
-     АКТИВАЦИЯ СЕАНСА · РЕЗЕРВНЫЙ КАНАЛ
+     АКТИВАЦИЯ СЕАНСА
      ---------------------------------------------------------- */
   function onCallActive() {
     /* Синхронизация «кто говорит» */
@@ -1886,169 +2011,23 @@ body::after{
         var d = snap.val();
         if (d && d.uid && d.uid !== S.uid) {
           S.partnerTalking = d;
+          clearTimeout(S.partnerTalkingTimer);
+          S.partnerTalkingTimer = setTimeout(function () {
+            S.partnerTalking = null;
+            updateUIStatus();
+          }, 2000);
         } else {
           S.partnerTalking = null;
         }
+        updateUIStatus();
       });
     }
 
-    /* Слушаем резервные голосовые пакеты */
-    setupFallbackReceiver();
+    /* Приём голоса */
+    setupVoiceReceiver();
 
-    /* Через 3 секунды, если P2P не подключился — включаем резерв */
-    clearTimeout(S.fallbackTimeout);
-    S.fallbackTimeout = setTimeout(function () {
-      if (S.phase !== 'active') return;
-      if (S.pc && S.pc.connectionState === 'connected') return;
-      S.fallbackEnabled = true;
-      toast('РЕЗЕРВНЫЙ КАНАЛ АКТИВЕН');
-      updateUI();
-    }, 3000);
-  }
-
-  function setupFallbackReceiver() {
-    if (!S.sessionId) return;
-    if (S.voicePacketsRef) return;
-
-    var ref = db.ref('sessions/' + S.sessionId + '/voicePackets').limitToLast(30);
-    S.voicePacketsRef = ref;
-    trackRef(ref);
-
-    ref.on('child_added', function (snap) {
-      if (S.phase !== 'active') return;
-      if (!S.fallbackEnabled) return;
-      if (S.pc && S.pc.connectionState === 'connected') return;
-      if (!S.audioCtx) return;
-
-      var d = snap.val();
-      if (!d || !d.data || d.from === S.uid) return;
-
-      try {
-        var bytes = base64ToArray(d.data);
-        var int16 = new Int16Array(bytes.buffer);
-        var f32 = new Float32Array(int16.length);
-        for (var i = 0; i < int16.length; i++) {
-          f32[i] = int16[i] / 32768;
-        }
-        playFallbackBuffer(f32, d.sr || 48000);
-      } catch (e) {
-        console.warn('fallback decode', e);
-      }
-    });
-  }
-
-  /* ----------------------------------------------------------
-     РЕЗЕРВНЫЙ ПЕРЕДАТЧИК (ScriptProcessor)
-     ---------------------------------------------------------- */
-  function startFallbackSender() {
-    if (!S.audioCtx || !S.localStream) return;
-    if (!S.sessionId) return;
-    if (S.fallbackSender) return;
-    if (!setupFilterChain()) return;
-
-    try {
-      var src = S.audioCtx.createMediaStreamSource(S.localStream);
-      var proc = S.audioCtx.createScriptProcessor(4096, 1, 1);
-      var zero = S.audioCtx.createGain();
-      zero.gain.value = 0;
-
-      src.connect(proc);
-      proc.connect(zero);
-      zero.connect(S.audioCtx.destination);
-
-      proc.onaudioprocess = function (e) {
-        if (!S.tx) return;
-        if (S.phase !== 'active') return;
-        if (!S.fallbackEnabled) return;
-        if (S.pc && S.pc.connectionState === 'connected') return;
-
-        var input = e.inputBuffer.getChannelData(0);
-        var int16 = new Int16Array(input.length);
-        for (var i = 0; i < input.length; i++) {
-          var s = input[i];
-          if (s > 1) s = 1;
-          else if (s < -1) s = -1;
-          int16[i] = s * 32767;
-        }
-
-        var b64 = arrayToBase64(new Uint8Array(int16.buffer));
-        var ref = db.ref('sessions/' + S.sessionId + '/voicePackets').push();
-        ref.set({
-          from: S.uid,
-          data: b64,
-          sr: S.audioCtx.sampleRate,
-          ts: Date.now()
-        }).catch(function () {});
-        setTimeout(function () {
-          ref.remove().catch(function () {});
-        }, 5000);
-      };
-
-      S.fallbackSender = { src: src, proc: proc, zero: zero };
-    } catch (e) {
-      console.warn('startFallbackSender', e);
-    }
-  }
-
-  function stopFallbackSender() {
-    if (!S.fallbackSender) return;
-    try {
-      if (S.fallbackSender.proc) {
-        S.fallbackSender.proc.onaudioprocess = null;
-        S.fallbackSender.proc.disconnect();
-      }
-      if (S.fallbackSender.src) S.fallbackSender.src.disconnect();
-      if (S.fallbackSender.zero) S.fallbackSender.zero.disconnect();
-    } catch (e) {}
-    S.fallbackSender = null;
-  }
-
-  /* ----------------------------------------------------------
-     PTT · ОПОВЕЩЕНИЕ О РЕЧИ
-     ---------------------------------------------------------- */
-  function setTx(on) {
-    if (S.phase !== 'active') on = false;
-    if (S.tx === on) return;
-    S.tx = on;
-
-    if (S.localStream) {
-      S.localStream.getAudioTracks().forEach(function (t) {
-        t.enabled = on;
-      });
-    }
-
-    $('ptt').classList.toggle('active', on);
-    updateLED();
-    updateUIStatus();
     updateNoiseLevel();
-
-    /* Синхронизация «кто говорит» через Firebase */
-    if (S.sessionId) {
-      if (on) {
-        db.ref('sessions/' + S.sessionId + '/talking')
-          .set({ uid: S.uid, name: S.callsign })
-          .catch(function () {});
-      } else {
-        db.ref('sessions/' + S.sessionId + '/talking')
-          .remove()
-          .catch(function () {});
-      }
-    }
-
-    if (on) {
-      playBeep('tx');
-
-      /* Включаем резервный передатчик, если P2P не подключён */
-      if (S.fallbackEnabled && (!S.pc || S.pc.connectionState !== 'connected')) {
-        startFallbackSender();
-      }
-    } else {
-      /* Отправляем последние данные по резерву */
-      if (S.fallbackSender) {
-        /* ScriptProcessor не имеет явного flush, но следующая порция
-           всё равно уйдёт при следующем tx. Просто ждём следующей. */
-      }
-    }
+    updateUIStatus();
   }
 
   /* ----------------------------------------------------------
@@ -2056,10 +2035,17 @@ body::after{
      ---------------------------------------------------------- */
   function cleanupCall() {
     stopRing();
-    clearTimeout(S.fallbackTimeout);
-    S.fallbackTimeout = null;
 
-    stopFallbackSender();
+    /* Останавливаем PTT, если активен */
+    if (S.tx) {
+      stopPTT();
+    }
+
+    /* Отключаем приём */
+    if (S.voiceRef) {
+      try { S.voiceRef.off(); } catch (e) {}
+      S.voiceRef = null;
+    }
 
     if (S.localStream) {
       try {
@@ -2068,33 +2054,7 @@ body::after{
       S.localStream = null;
     }
 
-    if (S.pc) {
-      try {
-        S.pc.onicecandidate = null;
-        S.pc.ontrack = null;
-        S.pc.onconnectionstatechange = null;
-        S.pc.close();
-      } catch (e) {}
-      S.pc = null;
-    }
-
-    if (S.p2pAudioSrc) {
-      try { S.p2pAudioSrc.disconnect(); } catch (e) {}
-      S.p2pAudioSrc = null;
-    }
-
-    detachLocalAnalyser();
     teardownFilterChain();
-
-    var ra = $('remoteAudio');
-    if (ra) {
-      try {
-        ra.srcObject = null;
-        ra.pause();
-      } catch (e) {}
-    }
-
-    S.remoteStream = null;
 
     detachAll();
 
@@ -2103,14 +2063,17 @@ body::after{
       db.ref('sessions/' + S.sessionId + '/talking').remove().catch(function () {});
     }
 
+    clearTimeout(S.partnerTalkingTimer);
+    S.partnerTalkingTimer = null;
+    S.partnerTalking = null;
+    S.nextPlayTime = 0;
+
     S.sessionId = null;
     S.role = null;
     S.phase = 'idle';
     S.incoming = null;
-    S.answerApplied = false;
     S.tx = false;
-    S.partnerTalking = null;
-    S.fallbackEnabled = false;
+    S.micLevel = 0;
     S.partnerUid = null;
 
     $('ptt').classList.remove('active');
@@ -2161,29 +2124,38 @@ body::after{
     }
   }
 
+  function updateAudioIndicator() {
+    var el = $('audioInd');
+    var txt = $('audioIndText');
+    if (!el) return;
+    var active = !!(S.audioCtx && S.audioCtx.state === 'running');
+    el.classList.toggle('active', active);
+    if (txt) {
+      txt.textContent = active ? 'АКТИВНО' : 'АУДИО';
+    }
+  }
+
   function updateUIStatus() {
     var label = $('callStateLabel');
-    if (!label) return;
 
     if (S.phase === 'active') {
       if (S.tx) {
-        label.textContent = 'ПЕРЕДАЧА';
+        if (label) label.textContent = 'ПЕРЕДАЧА';
+        $('callStatus').textContent = 'ПЕРЕДАЧА';
       } else if (S.partnerTalking) {
-        label.textContent = 'ПРИЁМ: ' + (S.partnerTalking.name || '—');
+        var nm = S.partnerTalking.name || S.partnerName || '—';
+        if (label) label.textContent = 'ПРИЁМ: ' + nm;
+        $('callStatus').textContent = 'ПРИЁМ: ' + nm;
       } else {
-        label.textContent = 'КАНАЛ ОТКРЫТ';
+        if (label) label.textContent = 'КАНАЛ ОТКРЫТ';
+        $('callStatus').textContent = 'СОЕДИНЕНО';
       }
-    }
-
-    if (S.phase === 'calling') {
+    } else if (S.phase === 'calling') {
       $('callStatus').textContent = 'ВЫЗОВ · ОЖИДАНИЕ ОТВЕТА';
-    } else if (S.phase === 'active') {
-      if (S.tx) $('callStatus').textContent = 'ПЕРЕДАЧА';
-      else if (S.partnerTalking) $('callStatus').textContent = 'ПРИЁМ';
-      else $('callStatus').textContent = 'СОЕДИНЕНО';
     }
 
     updateLED();
+    updateAudioIndicator();
   }
 
   function updateCallStateBar() {
@@ -2198,13 +2170,14 @@ body::after{
     var level = 0;
 
     if (S.tx) {
-      level = getAnalyserLevel(S.localAnalyser);
+      level = S.micLevel || 0;
     } else if (S.partnerTalking) {
       level = getAnalyserLevel(S.remoteAnalyser);
-      /* Если аудио ещё не идёт — искусственная пульсация */
       if (level < 0.02) {
         level = 0.15 + Math.abs(Math.sin(Date.now() * 0.008)) * 0.35;
       }
+    } else {
+      level = getAnalyserLevel(S.remoteAnalyser);
     }
 
     fill.style.width = Math.min(100, level * 100) + '%';
@@ -2241,6 +2214,7 @@ body::after{
     updateUIStatus();
     updateSignalBars();
     updateNoiseLevel();
+    updateAudioIndicator();
   }
 
   /* ----------------------------------------------------------
@@ -2307,7 +2281,6 @@ body::after{
 
     var mid = h / 2;
 
-    /* Базовая линия */
     scopeCtx.beginPath();
     scopeCtx.strokeStyle = scopeColor;
     scopeCtx.globalAlpha = 0.16;
@@ -2318,8 +2291,7 @@ body::after{
     scopeCtx.globalAlpha = 1;
 
     var an = null;
-    if (S.tx && S.localAnalyser) an = S.localAnalyser;
-    else if (S.partnerTalking && S.remoteAnalyser) an = S.remoteAnalyser;
+    if (S.tx && S.micLevel > 0.02) an = null; /* рисуем пульс по micLevel */
     else if (S.remoteAnalyser) an = S.remoteAnalyser;
 
     scopeCtx.beginPath();
@@ -2330,38 +2302,49 @@ body::after{
     scopeCtx.shadowColor = scopeColor;
     scopeCtx.shadowBlur = Math.max(5, w / 80);
 
-    if (an) {
+    if (S.tx) {
+      /* Анимация по уровню микрофона */
+      var t = Date.now() * 0.008;
+      var amp = Math.max(0.05, S.micLevel);
+      for (var x = 0; x < w; x++) {
+        var phase = x / w * Math.PI * 6;
+        var v = Math.sin(phase + t) * amp * 0.35 +
+                (Math.random() - 0.5) * amp * 0.15;
+        var y = mid + v * h;
+        if (x === 0) scopeCtx.moveTo(x, y);
+        else scopeCtx.lineTo(x, y);
+      }
+    } else if (an) {
       var buf = new Uint8Array(an.fftSize);
       an.getByteTimeDomainData(buf);
       var step = buf.length / w;
       var hasSignal = false;
-      for (var x = 0; x < w; x++) {
-        var i = Math.floor(x * step);
+      for (var x2 = 0; x2 < w; x2++) {
+        var i = Math.floor(x2 * step);
         if (i >= buf.length) i = buf.length - 1;
-        var v = (buf[i] - 128) / 128;
-        if (Math.abs(v) > 0.02) hasSignal = true;
-        var y = mid + v * (h * 0.44);
-        if (x === 0) scopeCtx.moveTo(x, y);
-        else scopeCtx.lineTo(x, y);
+        var v2 = (buf[i] - 128) / 128;
+        if (Math.abs(v2) > 0.02) hasSignal = true;
+        var y2 = mid + v2 * (h * 0.44);
+        if (x2 === 0) scopeCtx.moveTo(x2, y2);
+        else scopeCtx.lineTo(x2, y2);
       }
       if (!hasSignal && S.partnerTalking) {
-        /* Партнёр говорит, но звука ещё нет — рисуем пульс */
-        var t = Date.now() * 0.005;
+        var t2 = Date.now() * 0.005;
         scopeCtx.beginPath();
-        for (var x2 = 0; x2 < w; x2++) {
-          var vv = Math.sin(x2 * 0.06 + t) * 0.10 + (Math.random() - 0.5) * 0.04;
+        for (var x3 = 0; x3 < w; x3++) {
+          var vv = Math.sin(x3 * 0.06 + t2) * 0.10 + (Math.random() - 0.5) * 0.04;
           var yy = mid + vv * h;
-          if (x2 === 0) scopeCtx.moveTo(x2, yy);
-          else scopeCtx.lineTo(x2, yy);
+          if (x3 === 0) scopeCtx.moveTo(x3, yy);
+          else scopeCtx.lineTo(x3, yy);
         }
       }
     } else {
-      var t2 = Date.now() * 0.002;
+      var t3 = Date.now() * 0.002;
       for (var xx = 0; xx < w; xx++) {
-        var v2 = (Math.sin(xx * 0.05 + t2) * 0.012) + (Math.random() - 0.5) * 0.012;
-        var y2 = mid + v2 * h;
-        if (xx === 0) scopeCtx.moveTo(xx, y2);
-        else scopeCtx.lineTo(xx, y2);
+        var v3 = (Math.sin(xx * 0.05 + t3) * 0.012) + (Math.random() - 0.5) * 0.012;
+        var y3 = mid + v3 * h;
+        if (xx === 0) scopeCtx.moveTo(xx, y3);
+        else scopeCtx.lineTo(xx, y3);
       }
     }
 
@@ -2434,12 +2417,12 @@ body::after{
         return;
       }
       try { ptt.setPointerCapture(e.pointerId); } catch (err) {}
-      setTx(true);
+      startPTT();
     });
 
     function releaseTx(e) {
       if (e) { e.preventDefault(); }
-      setTx(false);
+      stopPTT();
     }
     ptt.addEventListener('pointerup', releaseTx);
     ptt.addEventListener('pointercancel', releaseTx);
@@ -2453,12 +2436,12 @@ body::after{
         if (tag === 'INPUT' || tag === 'TEXTAREA') return;
         e.preventDefault();
         kickAudio();
-        if (S.phase === 'active') setTx(true);
+        if (S.phase === 'active') startPTT();
       }
     });
     window.addEventListener('keyup', function (e) {
       if (e.code === 'Space') {
-        setTx(false);
+        stopPTT();
       }
     });
 
@@ -2527,18 +2510,21 @@ body::after{
 
     $('lblVol').textContent = 'ГРОМ ' + Math.round(S.vol * 10);
     $('lblSq').textContent = 'ПОМЕХИ ' + Math.round(S.sq * 10);
-    $('knobVol').style.setProperty('--ang', (-135 + S.vol * 270) + 'deg');
+    $('knobVol').style.setProperty('--ang', (-135 + S.35 * 270) + 'deg');
     $('knobSq').style.setProperty('--ang', (-135 + S.sq * 270) + 'deg');
 
-    /* --- Агрессивный resume на любом действии --- */
-    document.addEventListener('pointerdown', function () { kickAudio(); }, { capture: true });
-    document.addEventListener('click', function () { kickAudio(); }, { capture: true });
-    document.addEventListener('touchstart', function () { kickAudio(); }, { capture: true, passive: true });
-    document.addEventListener('keydown', function () { kickAudio(); }, { capture: true });
+    /* --- Глобальная разблокировка iOS --- */
+    function globalUnlock() {
+      kickAudio();
+    }
+    document.addEventListener('touchstart', globalUnlock, { capture: true, passive: true });
+    document.addEventListener('pointerdown', globalUnlock, { capture: true });
+    document.addEventListener('click', globalUnlock, { capture: true });
+    document.addEventListener('keydown', globalUnlock, { capture: true });
 
-    /* --- Периодическое обновление индикатора уровня --- */
+    /* --- Периодические обновления --- */
     setInterval(updateCallStateBar, 80);
-    /* --- Периодическое обновление статуса --- */
+    setInterval(updateAudioIndicator, 500);
     setInterval(function () {
       if (S.phase === 'active') updateUIStatus();
     }, 400);
@@ -2554,6 +2540,9 @@ body::after{
     initScope();
     initBattery();
     bindUI();
+
+    /* Запрос разрешения на микрофон при входе */
+    warmUpMicPermission();
 
     presence();
     listenOperators();
@@ -2608,7 +2597,6 @@ body::after{
       if (S.localStream) {
         S.localStream.getTracks().forEach(function (t) { t.stop(); });
       }
-      if (S.pc) { S.pc.close(); }
     } catch (e) {}
   });
 
