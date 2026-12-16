@@ -17,6 +17,7 @@ body{
   background:#05070a;
   color:#e8eef5;
   min-height:100dvh;
+  display:flex; align-items:center; justify-content:center;
   overflow-x:hidden;
   -webkit-font-smoothing:antialiased;
   -moz-osx-font-smoothing:grayscale;
@@ -25,9 +26,10 @@ body{
 }
 [hidden]{ display:none !important; }
 
+/* Глубина фона */
 body::before{
   content:'';
-  position:fixed; inset:0; z-index:-2;
+  position:fixed; inset:0; z-index:-2; pointer-events:none;
   background:
     radial-gradient(ellipse 70% 45% at 50% 8%, rgba(96,124,152,.26), transparent 68%),
     radial-gradient(ellipse 55% 45% at 12% 82%, rgba(38,60,84,.40), transparent 62%),
@@ -46,14 +48,10 @@ body::after{
    ============================================================ */
 .stage{
   position:relative;
-  display:flex;
-  align-items:flex-start;
-  justify-content:center;
+  display:flex; align-items:center; justify-content:center;
   width:100%;
   min-height:100dvh;
-  padding:94px 14px 44px;
-  overflow-y:auto;
-  overflow-x:hidden;
+  padding:96px 16px 44px;
 }
 
 /* ============================================================
@@ -61,9 +59,9 @@ body::after{
    ============================================================ */
 .radio{
   position:relative;
-  width:min(420px, 94vw);
-  padding-bottom:20px;
-  border-radius:30px 30px 46px 46px;
+  width:min(360px, 92vw);
+  padding-bottom:18px;
+  border-radius:28px 28px 42px 42px;
   background:
     linear-gradient(168deg,
       var(--b1) 0%,
@@ -83,7 +81,6 @@ body::after{
   user-select:none;
   -webkit-user-select:none;
   transition:background .5s ease;
-  flex-shrink:0;
 }
 .radio::before{
   content:'';
@@ -103,10 +100,11 @@ body::after{
   pointer-events:none;
 }
 
+/* --- Рёбра жёсткости по бокам --- */
 .rib{
   position:absolute; z-index:3;
   width:9px;
-  top:120px; bottom:110px;
+  top:100px; bottom:100px;
   border-radius:5px;
   background:repeating-linear-gradient(180deg,
      rgba(0,0,0,.62) 0 3px,
@@ -122,8 +120,8 @@ body::after{
    ============================================================ */
 .antenna-assembly{
   position:absolute;
-  top:-80px;
-  left:30px;
+  top:-78px;
+  left:24px;
   width:36px;
   display:flex; flex-direction:column; align-items:center;
   z-index:5;
@@ -131,7 +129,7 @@ body::after{
 }
 .whip{
   position:relative;
-  width:16px; height:64px;
+  width:15px; height:62px;
   border-radius:8px 8px 2px 2px;
   background:linear-gradient(90deg,
      #05070a 0%, #1a2027 14%, #3d4650 30%, #57626e 42%,
@@ -142,7 +140,7 @@ body::after{
 }
 .whip::after{
   content:'';
-  position:absolute; left:50%; top:5px; width:4px; height:52px;
+  position:absolute; left:50%; top:5px; width:4px; height:50px;
   transform:translateX(-50%);
   border-radius:2px;
   background:linear-gradient(90deg,
@@ -153,7 +151,7 @@ body::after{
 }
 .thread{
   position:relative;
-  width:36px; height:18px;
+  width:34px; height:16px;
   border-radius:3px 3px 2px 2px;
   background:repeating-linear-gradient(180deg,
      #2f363e 0 2px,
@@ -177,10 +175,10 @@ body::after{
    ============================================================ */
 .top-panel{
   position:relative; z-index:4;
-  height:56px;
+  height:48px;
   padding:0 20px;
   display:flex; align-items:center; justify-content:space-between;
-  border-radius:30px 30px 0 0;
+  border-radius:28px 28px 0 0;
   background:linear-gradient(180deg,
      rgba(255,255,255,.12) 0%,
      rgba(255,255,255,.03) 35%,
@@ -188,7 +186,7 @@ body::after{
   box-shadow:inset 0 -1px 0 rgba(255,255,255,.07);
 }
 .brand{
-  font-size:12px;
+  font-size:11px;
   font-weight:800;
   letter-spacing:.32em;
   color:rgba(255,255,255,.82);
@@ -205,7 +203,7 @@ body::after{
   display:flex; flex-direction:column; align-items:center; gap:3px;
 }
 .led{
-  width:12px; height:12px; border-radius:50%;
+  width:11px; height:11px; border-radius:50%;
   background:radial-gradient(circle at 35% 32%, #d4ffdb 0%, #2ee04d 42%, #0a5a1b 88%);
   box-shadow:
      0 0 11px 3px rgba(46,224,77,.75),
@@ -227,7 +225,7 @@ body::after{
   50%{ opacity:.22; }
 }
 .led-lbl{
-  font-size:7px;
+  font-size:6.5px;
   letter-spacing:.13em;
   color:rgba(255,255,255,.42);
   font-weight:700;
@@ -235,70 +233,13 @@ body::after{
 }
 
 /* ============================================================
-   ДИНАМИЧЕСКИЙ ГРИЛЬ
-   ============================================================ */
-.grille-area{
-  position:relative; z-index:4;
-  margin:7px 16px 0;
-  height:78px;
-  border-radius:14px;
-  padding:10px;
-  background:linear-gradient(160deg,#2c3238 0%,#181c21 48%,#0c0f12 100%);
-  box-shadow:
-     inset 0 2px 5px rgba(255,255,255,.09),
-     inset 0 -4px 12px rgba(0,0,0,.85),
-     0 1px 0 rgba(255,255,255,.05),
-     0 3px 10px rgba(0,0,0,.55);
-}
-.grille{
-  width:100%; height:100%;
-  border-radius:8px;
-  background-color:#0e1114;
-  background-image:
-    radial-gradient(circle at center, #000 1.55px, rgba(0,0,0,0) 1.95px),
-    radial-gradient(circle at center, rgba(255,255,255,.11) .55px, rgba(255,255,255,0) 1.5px),
-    linear-gradient(155deg,#5c656f 0%,#39414a 32%,#232830 62%,#12151a 100%);
-  background-size:8px 8px, 8px 8px, 100% 100%;
-  background-position:0 0, 1.6px 1.6px, 0 0;
-  box-shadow:
-    inset 0 0 26px rgba(0,0,0,.92),
-    inset 0 1px 0 rgba(255,255,255,.08);
-}
-.screw{
-  position:absolute;
-  width:12px; height:12px;
-  border-radius:50%;
-  background:radial-gradient(circle at 34% 28%, #b6bfc8 0%, #6a727c 38%, #343a41 72%, #15181c 100%);
-  box-shadow:
-    inset 0 0 3px rgba(0,0,0,.95),
-    0 1px 3px rgba(0,0,0,.85),
-    0 0 0 1px rgba(0,0,0,.5);
-  z-index:5;
-}
-.screw::before,
-.screw::after{
-  content:'';
-  position:absolute; left:50%; top:50%;
-  width:8px; height:1.6px;
-  border-radius:1px;
-  background:#0a0d10;
-  box-shadow:0 1px 0 rgba(255,255,255,.16);
-}
-.screw::before{ transform:translate(-50%,-50%) rotate(45deg); }
-.screw::after { transform:translate(-50%,-50%) rotate(-45deg); }
-.screw.s-tl{ left:4px;  top:4px; }
-.screw.s-tr{ right:4px; top:4px; }
-.screw.s-bl{ left:4px;  bottom:4px; }
-.screw.s-br{ right:4px; bottom:4px; }
-
-/* ============================================================
-   ЭКРАН (УВЕЛИЧЕН)
+   ЭКРАН (КОМПАКТНЫЙ)
    ============================================================ */
 .screen-wrap{
   position:relative; z-index:4;
-  margin:12px 16px 0;
-  padding:8px;
-  border-radius:16px;
+  margin:10px 14px 0;
+  padding:7px;
+  border-radius:14px;
   background:linear-gradient(180deg,#0b0e11 0%,#171b20 48%,#090b0e 100%);
   box-shadow:
     inset 0 2px 6px rgba(0,0,0,.95),
@@ -308,19 +249,18 @@ body::after{
 }
 .lcd{
   position:relative;
-  height:clamp(260px, 50vh, 440px);
-  border-radius:8px;
-  background:var(--lcd-bg);
-  color:var(--lcd-fg);
+  height:162px;
+  border-radius:7px;
+  background:#0b1206;
+  color:#c9ff3c;
   font-family:'Courier New',ui-monospace,'SF Mono',Menlo,monospace;
   overflow:hidden;
   display:flex; flex-direction:column;
-  padding:10px 12px 8px;
+  padding:7px 9px 5px;
   box-shadow:
     inset 0 0 42px rgba(0,0,0,.88),
     inset 0 0 0 1px rgba(0,0,0,.65),
     inset 0 1px 0 rgba(255,255,255,.06);
-  transition:background .35s ease, color .35s ease;
 }
 .lcd::before{
   content:'';
@@ -341,59 +281,44 @@ body::after{
 .lcd-status{
   position:relative; z-index:1;
   display:flex; align-items:center; justify-content:space-between;
-  gap:8px;
+  gap:6px;
   flex:0 0 auto;
-  font-size:11px;
+  font-size:9px;
   letter-spacing:.08em;
-  padding-bottom:6px;
-  margin-bottom:8px;
-  border-bottom:1px solid var(--lcd-line);
-  color:var(--lcd-fg);
-  text-shadow:0 0 7px var(--lcd-glow);
+  padding-bottom:4px;
+  margin-bottom:5px;
+  border-bottom:1px solid rgba(201,255,60,.30);
+  color:#c9ff3c;
+  text-shadow:0 0 6px rgba(201,255,60,.55);
   font-weight:700;
 }
-.bars{ display:inline-flex; align-items:flex-end; gap:2.5px; height:14px; }
+.bars{ display:inline-flex; align-items:flex-end; gap:2px; height:11px; }
 .bars i{
-  display:block; width:3px; border-radius:1px;
-  background:var(--lcd-dim);
+  display:block; width:2.5px; border-radius:1px;
+  background:#6f9a20;
   transition:background .2s, box-shadow .2s;
 }
-.bars i:nth-child(1){ height:3.5px; }
-.bars i:nth-child(2){ height:6.5px; }
-.bars i:nth-child(3){ height:10px; }
-.bars i:nth-child(4){ height:14px; }
+.bars i:nth-child(1){ height:3px; }
+.bars i:nth-child(2){ height:5.5px; }
+.bars i:nth-child(3){ height:8px; }
+.bars i:nth-child(4){ height:11px; }
 .bars i.on{
-  background:var(--lcd-fg);
-  box-shadow:0 0 6px var(--lcd-glow);
+  background:#c9ff3c;
+  box-shadow:0 0 6px rgba(201,255,60,.55);
 }
-.chan{ font-size:10px; letter-spacing:.14em; opacity:.85; }
-.batt{ display:inline-flex; align-items:center; gap:4px; font-size:11px; }
-.batt i{ font-size:12px; }
-
-/* Индикатор аудиосистемы */
+.chan{ font-size:8.5px; letter-spacing:.14em; opacity:.85; }
+.batt{ display:inline-flex; align-items:center; gap:3px; font-size:9px; }
+.batt i{ font-size:10px; }
 .audio-ind{
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
+  display:inline-flex; align-items:center; justify-content:center;
+  width:16px; height:14px;
   font-size:9px;
-  letter-spacing:.10em;
-  font-weight:800;
-  color:var(--lcd-dim);
-  padding:2px 6px;
-  border-radius:4px;
-  border:1px solid var(--lcd-line);
-  transition:color .25s ease, border-color .25s ease, background .25s ease;
-  white-space:nowrap;
+  color:#6f9a20;
+  transition:color .25s ease;
 }
-.audio-ind i{ font-size:9px; }
 .audio-ind.active{
-  color:var(--lcd-fg);
-  border-color:var(--lcd-fg);
-  background:rgba(128,128,128,.10);
-  text-shadow:0 0 6px var(--lcd-glow);
-}
-.audio-ind.active i{
-  text-shadow:0 0 8px var(--lcd-glow);
+  color:#c9ff3c;
+  text-shadow:0 0 8px rgba(201,255,60,.85);
 }
 
 .lcd-main{
@@ -403,77 +328,69 @@ body::after{
   overflow-y:auto;
   overflow-x:hidden;
   scrollbar-width:thin;
-  scrollbar-color:var(--lcd-dim) transparent;
+  scrollbar-color:#6f9a20 transparent;
 }
-.lcd-main::-webkit-scrollbar{ width:4px; }
+.lcd-main::-webkit-scrollbar{ width:3px; }
 .lcd-main::-webkit-scrollbar-track{ background:transparent; }
-.lcd-main::-webkit-scrollbar-thumb{ background:var(--lcd-dim); border-radius:2px; }
+.lcd-main::-webkit-scrollbar-thumb{ background:#6f9a20; border-radius:2px; }
 
 .lcd-view{ height:100%; }
 
 .lcd-h{
   display:flex; justify-content:space-between; align-items:center;
-  font-size:10px;
-  letter-spacing:.13em;
-  color:var(--lcd-dim);
-  padding-bottom:5px;
-  margin-bottom:8px;
-  border-bottom:1px dotted var(--lcd-line);
+  font-size:8px;
+  letter-spacing:.12em;
+  color:#6f9a20;
+  padding-bottom:3px;
+  margin-bottom:5px;
+  border-bottom:1px dotted rgba(201,255,60,.30);
   font-weight:700;
   text-transform:uppercase;
   flex:0 0 auto;
 }
-.lcd-h b{ color:var(--lcd-fg); }
+.lcd-h b{ color:#c9ff3c; }
 
-/* ============================================================
-   КАРТОЧКИ ОПЕРАТОРОВ
-   ============================================================ */
-.op-list{
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-}
+/* Карточки операторов */
+.op-list{ display:flex; flex-direction:column; gap:5px; }
 .op-card{
   position:relative;
   display:flex;
   align-items:center;
-  gap:12px;
-  padding:14px 14px;
-  border-radius:10px;
+  gap:8px;
+  padding:8px 10px;
+  border-radius:6px;
   background:rgba(255,255,255,.045);
-  border:1.5px solid var(--lcd-line);
+  border:1.5px solid rgba(201,255,60,.30);
   cursor:pointer;
   transition:background .15s ease, border-color .15s ease, transform .1s ease, box-shadow .15s ease;
-  font-size:15px;
+  font-size:12px;
   font-weight:800;
-  letter-spacing:.06em;
-  color:var(--lcd-fg);
-  text-shadow:0 0 5px var(--lcd-glow);
+  letter-spacing:.05em;
+  color:#c9ff3c;
+  text-shadow:0 0 5px rgba(201,255,60,.55);
   user-select:none;
   -webkit-user-select:none;
   touch-action:manipulation;
-  min-height:56px;
+  min-height:38px;
 }
 .op-card:hover{
   background:rgba(255,255,255,.13);
-  border-color:var(--lcd-fg);
-  box-shadow:0 0 14px var(--lcd-glow);
+  border-color:#c9ff3c;
+  box-shadow:0 0 12px rgba(201,255,60,.45);
 }
 .op-card:active{
   transform:scale(.97);
-  background:var(--lcd-fg);
-  color:var(--lcd-bg);
+  background:#c9ff3c;
+  color:#0b1206;
   text-shadow:none;
 }
-.op-card:active .op-dot{ background:var(--lcd-bg); box-shadow:none; }
-.op-card:active .op-cs{ color:var(--lcd-bg); }
-.op-card:active .op-call-icon{ color:var(--lcd-bg); }
-
+.op-card:active .op-dot{ background:#0b1206; box-shadow:none; }
+.op-card:active .op-phone{ color:#0b1206; }
 .op-dot{
   flex:0 0 auto;
-  width:9px; height:9px; border-radius:50%;
-  background:var(--lcd-fg);
-  box-shadow:0 0 9px var(--lcd-glow);
+  width:7px; height:7px; border-radius:50%;
+  background:#c9ff3c;
+  box-shadow:0 0 8px rgba(201,255,60,.55);
   animation:dotPulse 2.2s ease-in-out infinite;
 }
 @keyframes dotPulse{
@@ -484,132 +401,80 @@ body::after{
   flex:1 1 auto;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
-.op-hint{
+.op-phone{
   flex:0 0 auto;
-  font-size:9px;
-  letter-spacing:.08em;
-  font-weight:700;
-  color:var(--lcd-dim);
-  padding:4px 8px;
-  border-radius:5px;
-  border:1px solid var(--lcd-line);
-  white-space:nowrap;
-}
-.op-call-icon{
-  flex:0 0 auto;
-  font-size:16px;
-  color:var(--lcd-dim);
+  font-size:12px;
+  color:#6f9a20;
   transition:color .15s;
 }
-.op-card:hover .op-call-icon{ color:var(--lcd-fg); }
+.op-card:hover .op-phone{ color:#c9ff3c; }
 
 .op-empty{
-  font-size:12px;
+  font-size:10px;
   letter-spacing:.1em;
-  color:var(--lcd-dim);
+  color:#6f9a20;
   text-align:center;
-  padding:36px 8px;
-  line-height:1.9;
+  padding:24px 6px;
+  line-height:1.8;
   font-weight:700;
 }
 .op-empty i{
   display:block;
-  font-size:28px;
-  margin-bottom:12px;
+  font-size:22px;
+  margin-bottom:8px;
   opacity:.5;
 }
 
-/* ============================================================
-   ЭКРАН ВЫЗОВА
-   ============================================================ */
+/* Экран вызова */
 .call-name{
   text-align:center;
-  font-size:26px;
+  font-size:18px;
   font-weight:800;
-  letter-spacing:.14em;
-  margin:8px 0 4px;
-  text-shadow:0 0 14px var(--lcd-glow);
+  letter-spacing:.12em;
+  margin:6px 0 3px;
+  text-shadow:0 0 12px rgba(201,255,60,.55);
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 .call-status{
   text-align:center;
-  font-size:11px;
+  font-size:9px;
   letter-spacing:.10em;
   opacity:.88;
   font-weight:700;
-  min-height:16px;
-  margin-bottom:10px;
+  min-height:13px;
+  margin-bottom:6px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
-.call-status b{ color:var(--lcd-fg); font-weight:800; }
-
-.call-state{
-  margin:8px 0 10px;
-  padding:12px 12px;
-  border-radius:8px;
-  border:1px solid var(--lcd-line);
-  background:rgba(128,128,128,.06);
-  text-align:center;
-}
-.call-state-label{
-  font-size:13px;
-  letter-spacing:.20em;
-  font-weight:800;
-  margin-bottom:10px;
-  text-shadow:0 0 8px var(--lcd-glow);
-  min-height:16px;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.call-state-bar{
-  height:14px;
-  background:rgba(128,128,128,.18);
-  border-radius:7px;
-  overflow:hidden;
-  box-shadow:inset 0 1px 3px rgba(0,0,0,.4);
-}
-.call-state-fill{
-  height:100%;
-  width:0%;
-  background:var(--lcd-fg);
-  border-radius:7px;
-  transition:width .06s linear;
-  box-shadow:0 0 14px var(--lcd-glow);
-}
+.call-status b{ color:#c9ff3c; font-weight:800; }
 
 .lcd-btns{
-  display:flex; gap:10px; justify-content:center; margin-top:8px;
+  display:flex; gap:7px; justify-content:center; margin-top:4px;
   flex-wrap:wrap;
 }
 .lcd-btn{
-  border:1.5px solid var(--lcd-fg);
+  border:1.5px solid #c9ff3c;
   background:transparent;
-  color:var(--lcd-fg);
+  color:#c9ff3c;
   font-family:inherit;
-  font-size:11px;
+  font-size:9px;
   font-weight:800;
-  letter-spacing:.14em;
-  padding:9px 18px;
-  border-radius:6px;
+  letter-spacing:.13em;
+  padding:6px 12px;
+  border-radius:4px;
   cursor:pointer;
   transition:background .12s, color .12s, transform .08s;
-  text-shadow:0 0 6px var(--lcd-glow);
+  text-shadow:0 0 6px rgba(201,255,60,.55);
   touch-action:manipulation;
-  min-height:38px;
+  min-height:28px;
   -webkit-user-select:none; user-select:none;
 }
-.lcd-btn:hover{ background:rgba(128,128,128,.16); }
+.lcd-btn:hover{ background:rgba(128,128,128,.18); }
 .lcd-btn:active{
-  background:var(--lcd-fg);
-  color:var(--lcd-bg);
+  background:#c9ff3c;
+  color:#0b1206;
   text-shadow:none;
   transform:scale(.96);
 }
-.lcd-btn.accept{
-  border-width:2px;
-  background:rgba(128,128,128,.10);
-}
-.lcd-btn.decline{ opacity:.82; }
 
 /* Осциллограмма */
 #scope{
@@ -617,35 +482,10 @@ body::after{
   display:block;
   flex:0 0 auto;
   width:100%;
-  height:96px;
-  margin-top:8px;
-  border-top:1px solid var(--lcd-line);
-  padding-top:4px;
-}
-
-/* ============================================================
-   РЕЖИМЫ ПОДСВЕТКИ
-   ============================================================ */
-.radio[data-lcd="amber"]{
-  --lcd-bg:#0b1206;
-  --lcd-fg:#c9ff3c;
-  --lcd-dim:#6f9a20;
-  --lcd-line:rgba(201,255,60,.30);
-  --lcd-glow:rgba(201,255,60,.55);
-}
-.radio[data-lcd="light"]{
-  --lcd-bg:#cdd8d1;
-  --lcd-fg:#13261a;
-  --lcd-dim:#5d6f63;
-  --lcd-line:rgba(19,38,26,.28);
-  --lcd-glow:rgba(19,38,26,.20);
-}
-.radio[data-lcd="dark"]{
-  --lcd-bg:#070a09;
-  --lcd-fg:#e8f4ec;
-  --lcd-dim:#7f9186;
-  --lcd-line:rgba(232,244,236,.28);
-  --lcd-glow:rgba(232,244,236,.40);
+  height:34px;
+  margin-top:4px;
+  border-top:1px solid rgba(201,255,60,.30);
+  padding-top:2px;
 }
 
 /* ============================================================
@@ -689,26 +529,86 @@ body::after{
 }
 
 /* ============================================================
+   ГРИЛЬ ДИНАМИКА (ПОД ЭКРАНОМ)
+   ============================================================ */
+.grille-area{
+  position:relative; z-index:4;
+  margin:8px 14px 0;
+  height:64px;
+  border-radius:12px;
+  padding:8px;
+  background:linear-gradient(160deg,#2c3238 0%,#181c21 48%,#0c0f12 100%);
+  box-shadow:
+     inset 0 2px 5px rgba(255,255,255,.09),
+     inset 0 -4px 12px rgba(0,0,0,.85),
+     0 1px 0 rgba(255,255,255,.05),
+     0 3px 10px rgba(0,0,0,.55);
+  pointer-events:none;
+}
+.grille{
+  width:100%; height:100%;
+  border-radius:7px;
+  background-color:#0e1114;
+  background-image:
+    radial-gradient(circle at center, #000 1.35px, rgba(0,0,0,0) 1.7px),
+    radial-gradient(circle at center, rgba(255,255,255,.11) .5px, rgba(255,255,255,0) 1.35px),
+    linear-gradient(155deg,#5c656f 0%,#39414a 32%,#232830 62%,#12151a 100%);
+  background-size:7px 7px, 7px 7px, 100% 100%;
+  background-position:0 0, 1.4px 1.4px, 0 0;
+  box-shadow:
+    inset 0 0 22px rgba(0,0,0,.92),
+    inset 0 1px 0 rgba(255,255,255,.08);
+  pointer-events:none;
+}
+.screw{
+  position:absolute;
+  width:10px; height:10px;
+  border-radius:50%;
+  background:radial-gradient(circle at 34% 28%, #b6bfc8 0%, #6a727c 38%, #343a41 72%, #15181c 100%);
+  box-shadow:
+    inset 0 0 3px rgba(0,0,0,.95),
+    0 1px 3px rgba(0,0,0,.85),
+    0 0 0 1px rgba(0,0,0,.5);
+  z-index:5;
+  pointer-events:none;
+}
+.screw::before,
+.screw::after{
+  content:'';
+  position:absolute; left:50%; top:50%;
+  width:7px; height:1.4px;
+  border-radius:1px;
+  background:#0a0d10;
+  box-shadow:0 1px 0 rgba(255,255,255,.16);
+}
+.screw::before{ transform:translate(-50%,-50%) rotate(45deg); }
+.screw::after { transform:translate(-50%,-50%) rotate(-45deg); }
+.screw.s-tl{ left:3px;  top:3px; }
+.screw.s-tr{ right:3px; top:3px; }
+.screw.s-bl{ left:3px;  bottom:3px; }
+.screw.s-br{ right:3px; bottom:3px; }
+
+/* ============================================================
    ОРГАНЫ УПРАВЛЕНИЯ
    ============================================================ */
 .controls{
   position:relative; z-index:4;
-  padding:14px 18px 0;
+  padding:14px 16px 0;
 }
-.controls-top{
+.controls-row{
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:10px;
   margin-bottom:12px;
 }
-.knobs{ display:flex; gap:14px; }
+.knobs{ display:flex; gap:12px; }
 .knob-wrap{
-  display:flex; flex-direction:column; align-items:center; gap:5px;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
 }
 .knob{
   position:relative;
-  width:50px; height:50px;
+  width:46px; height:46px;
   border-radius:50%;
   background:radial-gradient(circle at 34% 27%,
      #9aa3ad 0%,
@@ -733,22 +633,24 @@ body::after{
   background:repeating-conic-gradient(#2b3138 0deg 4deg, #0b0e11 4deg 8deg);
   z-index:-1;
   box-shadow:0 4px 10px rgba(0,0,0,.85), inset 0 0 6px rgba(0,0,0,.9);
+  pointer-events:none;
 }
 .knob::after{
   content:'';
   position:absolute;
-  left:50%; top:5px;
-  width:3px; height:14px;
+  left:50%; top:4px;
+  width:3px; height:13px;
   margin-left:-1.5px;
   border-radius:2px;
   background:linear-gradient(180deg,#ffffff 0%,#b7c0ca 60%,#7d8791 100%);
   box-shadow:0 0 6px rgba(255,255,255,.55);
-  transform-origin:50% 20px;
+  transform-origin:50% 19px;
   transform:rotate(var(--ang,0deg));
+  pointer-events:none;
 }
 .knob-lbl{
-  font-size:8px;
-  letter-spacing:.12em;
+  font-size:7px;
+  letter-spacing:.11em;
   color:rgba(255,255,255,.55);
   font-weight:700;
   text-transform:uppercase;
@@ -757,16 +659,16 @@ body::after{
 
 .btn-grid{
   display:grid;
-  grid-template-columns:repeat(3, 1fr);
-  gap:8px;
+  grid-template-columns:repeat(3, 42px);
+  gap:7px;
 }
 .btn{
   position:relative;
-  width:44px; height:44px;
-  border-radius:11px;
+  width:42px; height:42px;
+  border-radius:10px;
   border:none;
   cursor:pointer;
-  font-size:16px;
+  font-size:15px;
   color:rgba(255,255,255,.82);
   background:linear-gradient(180deg,#40474f 0%,#232830 55%,#12151a 100%);
   box-shadow:
@@ -801,8 +703,8 @@ body::after{
 .ptt{
   position:relative;
   width:100%;
-  height:78px;
-  border-radius:17px;
+  height:74px;
+  border-radius:16px;
   border:none;
   cursor:pointer;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -835,15 +737,15 @@ body::after{
      rgba(255,255,255,0) 100%);
   pointer-events:none;
 }
-.ptt i{ font-size:18px; filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+.ptt i{ font-size:17px; filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
 .ptt-main{
-  font-size:15px;
+  font-size:14px;
   font-weight:900;
   letter-spacing:.20em;
   text-shadow:0 1px 0 rgba(255,255,255,.20), 0 -1px 0 rgba(0,0,0,.35);
 }
 .ptt-sub{
-  font-size:8px;
+  font-size:7.5px;
   letter-spacing:.30em;
   opacity:.65;
   font-weight:800;
@@ -857,24 +759,20 @@ body::after{
      inset 0 3px 12px rgba(0,0,0,.55);
   filter:brightness(1.06);
 }
-.ptt:disabled{
-  filter:grayscale(.55) brightness(.72);
-  cursor:not-allowed;
-}
 
 /* ============================================================
    ТОСТ
    ============================================================ */
 .toast{
   position:fixed;
-  left:50%; bottom:26px;
+  left:50%; bottom:24px;
   transform:translate(-50%, 22px);
-  padding:11px 20px;
-  border-radius:11px;
+  padding:10px 18px;
+  border-radius:10px;
   background:rgba(10,14,19,.97);
   border:1px solid rgba(255,255,255,.13);
   color:#dde7f0;
-  font-size:11.5px;
+  font-size:11px;
   letter-spacing:.13em;
   font-weight:700;
   opacity:0;
@@ -892,47 +790,53 @@ body::after{
 /* ============================================================
    АДАПТИВ
    ============================================================ */
-@media (max-width:420px){
-  .stage{ padding:80px 10px 32px; }
-  .radio{ width:95vw; }
-  .lcd{ height:clamp(240px, 48vh, 400px); }
-  #scope{ height:78px; }
-  .grille-area{ height:68px; margin:6px 12px 0; padding:8px; }
-  .screen-wrap{ margin:10px 12px 0; padding:7px; }
-  .controls{ padding:12px 14px 0; }
-  .knob{ width:46px; height:46px; }
-  .knob::after{ transform-origin:50% 18px; }
-  .btn{ width:40px; height:40px; font-size:15px; }
-  .ptt{ height:72px; }
-  .ptt-main{ font-size:14px; }
-  .call-name{ font-size:22px; }
-  .op-card{ padding:12px 12px; font-size:14px; min-height:52px; }
-  .op-hint{ display:none; }
-  .lcd-btn{ padding:8px 14px; font-size:10.5px; }
-  .audio-ind{ font-size:8px; padding:2px 5px; }
-}
-@media (max-height:680px) and (min-width:421px){
-  .stage{ padding-top:80px; padding-bottom:26px; }
-  .lcd{ height:clamp(220px, 44vh, 340px); }
-  #scope{ height:70px; }
-  .grille-area{ height:66px; }
+@media (max-width:400px){
+  .stage{ padding:84px 10px 30px; }
+  .radio{ width:94vw; }
+  .lcd{ height:150px; padding:6px 8px 4px; }
+  #scope{ height:28px; }
+  .grille-area{ height:56px; margin:7px 12px 0; padding:7px; }
+  .screen-wrap{ margin:9px 12px 0; padding:6px; }
+  .controls{ padding:12px 12px 0; }
+  .knob{ width:42px; height:42px; }
+  .knob::after{ transform-origin:50% 17px; }
+  .btn-grid{ grid-template-columns:repeat(3, 38px); gap:6px; }
+  .btn{ width:38px; height:38px; font-size:14px; }
   .ptt{ height:68px; }
+  .ptt-main{ font-size:13px; }
+  .call-name{ font-size:16px; }
+  .op-card{ padding:7px 9px; font-size:11px; min-height:34px; }
+  .lcd-btn{ padding:5px 10px; font-size:8.5px; min-height:26px; }
+  .brand{ font-size:10px; letter-spacing:.28em; }
+  .led-lbl{ font-size:6px; }
+}
+@media (max-height:660px) and (min-width:401px){
+  .stage{ padding-top:80px; padding-bottom:24px; }
+  .lcd{ height:140px; }
+  #scope{ height:26px; }
+  .grille-area{ height:52px; }
+  .ptt{ height:64px; }
+  .controls{ padding-top:10px; }
+  .controls-row{ margin-bottom:9px; }
 }
 </style>
 </head>
 <body>
 
 <div class="stage">
-  <div class="radio" id="radio" data-theme="graphite" data-lcd="amber">
+  <div class="radio" id="radio" data-theme="graphite">
 
+    <!-- Рёбра жёсткости (декоративные) -->
     <div class="rib left"></div>
     <div class="rib right"></div>
 
+    <!-- Антенна (декоративная) -->
     <div class="antenna-assembly">
       <div class="whip"></div>
       <div class="thread"></div>
     </div>
 
+    <!-- Верхняя панель -->
     <div class="top-panel">
       <div class="brand">ВОЛНА<span>-Р</span></div>
       <div class="led-wrap">
@@ -941,14 +845,7 @@ body::after{
       </div>
     </div>
 
-    <div class="grille-area">
-      <div class="grille"></div>
-      <div class="screw s-tl"></div>
-      <div class="screw s-tr"></div>
-      <div class="screw s-bl"></div>
-      <div class="screw s-br"></div>
-    </div>
-
+    <!-- ЭКРАН -->
     <div class="screen-wrap">
       <div class="lcd" id="lcd">
 
@@ -957,7 +854,6 @@ body::after{
           <span class="chan">CH 07</span>
           <span class="audio-ind" id="audioInd" title="Состояние аудиосистемы">
             <i class="fa-solid fa-volume-high"></i>
-            <span id="audioIndText">АУДИО</span>
           </span>
           <span class="batt"><i class="fa-solid fa-battery-three-quarters"></i><b id="battVal">--%</b></span>
         </div>
@@ -981,14 +877,8 @@ body::after{
             </div>
             <div class="call-name" id="callName">—</div>
             <div class="call-status" id="callStatus">—</div>
-            <div class="call-state">
-              <div class="call-state-label" id="callStateLabel">КАНАЛ ОТКРЫТ</div>
-              <div class="call-state-bar">
-                <div class="call-state-fill" id="callStateFill"></div>
-              </div>
-            </div>
             <div class="lcd-btns">
-              <button class="lcd-btn decline" id="btnHangup" type="button">СБРОС</button>
+              <button class="lcd-btn" id="btnHangup" type="button">ОТБОЙ</button>
             </div>
           </div>
 
@@ -999,10 +889,10 @@ body::after{
               <span>CH 07</span>
             </div>
             <div class="call-name" id="incName">—</div>
-            <div class="call-status">ПРИНЯТЬ ВЫЗОВ ОТ <b id="incNameBold">—</b>?</div>
+            <div class="call-status">ПРИНЯТЬ ВЫЗОВ?</div>
             <div class="lcd-btns">
-              <button class="lcd-btn accept" id="btnAccept" type="button">ПРИНЯТЬ</button>
-              <button class="lcd-btn decline" id="btnDecline" type="button">ОТКЛОНИТЬ</button>
+              <button class="lcd-btn" id="btnAccept" type="button">ПРИНЯТЬ</button>
+              <button class="lcd-btn" id="btnDecline" type="button">ОТКЛОН</button>
             </div>
           </div>
 
@@ -1012,8 +902,18 @@ body::after{
       </div>
     </div>
 
+    <!-- ГРИЛЬ ДИНАМИКА -->
+    <div class="grille-area">
+      <div class="grille"></div>
+      <div class="screw s-tl"></div>
+      <div class="screw s-tr"></div>
+      <div class="screw s-bl"></div>
+      <div class="screw s-br"></div>
+    </div>
+
+    <!-- ОРГАНЫ УПРАВЛЕНИЯ -->
     <div class="controls">
-      <div class="controls-top">
+      <div class="controls-row">
         <div class="knobs">
           <div class="knob-wrap">
             <div class="knob" id="knobVol"></div>
@@ -1026,11 +926,11 @@ body::after{
         </div>
 
         <div class="btn-grid">
+          <button class="btn" id="btnSignal" type="button" title="Сигнал / Морзе">
+            <i class="fa-solid fa-tower-broadcast"></i>
+          </button>
           <button class="btn" id="btnTheme" type="button" title="Расцветка корпуса">
             <i class="fa-solid fa-palette"></i>
-          </button>
-          <button class="btn" id="btnLcd" type="button" title="Подсветка экрана">
-            <i class="fa-solid fa-circle-half-stroke"></i>
           </button>
           <button class="btn" id="btnExit" type="button" title="Выход из сеанса">
             <i class="fa-solid fa-power-off"></i>
@@ -1047,9 +947,6 @@ body::after{
 
   </div>
 </div>
-
-<!-- Скрытый аудио-элемент (страховка на мобильных) -->
-<audio id="remoteAudio" autoplay playsinline style="position:absolute;width:0;height:0;opacity:0;pointer-events:none;"></audio>
 
 <div class="toast" id="toast"></div>
 
@@ -1087,10 +984,10 @@ body::after{
   /* ----------------------------------------------------------
      КОНСТАНТЫ
      ---------------------------------------------------------- */
-  var WAV_RATE = 16000;          // Целевая частота дискретизации
-  var WAV_CHUNK_MS = 450;        // Отправка WAV каждые 450 мс
-  var WAV_TTL_MS = 6000;         // Время жизни пакета в Firebase
-  var RADIO_GAIN = 2.2;          // Усиление динамика рации
+  var WAV_RATE = 16000;
+  var WAV_CHUNK_MS = 450;
+  var WAV_TTL_MS = 6000;
+  var RADIO_GAIN = 2.2;
 
   var CALLSIGNS = [
     'СОКОЛ', 'ГРОМ', 'БУРАН', 'ТАЙГА', 'ВЬЮГА', 'КОРШУН', 'БАРС', 'ФИЛИН',
@@ -1100,7 +997,6 @@ body::after{
   ];
 
   var THEMES = ['graphite', 'orange', 'khaki'];
-  var LCD_MODES = ['amber', 'light', 'dark'];
 
   /* ----------------------------------------------------------
      СОСТОЯНИЕ
@@ -1113,8 +1009,8 @@ body::after{
     partnerUid: null,
 
     sessionId: null,
-    role: null,               // 'caller' | 'callee'
-    phase: 'idle',            // 'idle' | 'calling' | 'ringing' | 'active'
+    role: null,
+    phase: 'idle',
     incoming: null,
 
     tx: false,
@@ -1127,8 +1023,9 @@ body::after{
     masterGain: null,
     noiseSource: null,
     noiseGain: null,
-    filterChain: null,        // { input, output, nodes }
+    filterChain: null,
     remoteAnalyser: null,
+    audioUnlocked: false,
 
     /* PTT-захват */
     localStream: null,
@@ -1147,12 +1044,9 @@ body::after{
     sessionRef: null,
     talkingRef: null,
     ringTimer: null,
-    micPermission: undefined,
-    audioUnlocked: false,
 
     vol: 0.72,
     sq: 0.30,
-    lcdMode: 'amber',
     theme: 'graphite'
   };
 
@@ -1229,17 +1123,13 @@ body::after{
         toast('АУДИО НЕ ПОДДЕРЖИВАЕТСЯ');
         return Promise.resolve();
       }
-      try {
-        S.audioCtx = new AC();
-      } catch (e) {
-        S.audioCtx = new AC();
-      }
+      try { S.audioCtx = new AC(); }
+      catch (e) { S.audioCtx = new AC(); }
 
       S.masterGain = S.audioCtx.createGain();
       S.masterGain.gain.value = 0.12 + S.vol * 0.88;
       S.masterGain.connect(S.audioCtx.destination);
 
-      /* Фоновый эфирный шум */
       S.noiseSource = S.audioCtx.createBufferSource();
       S.noiseSource.buffer = makeNoiseBuffer(S.audioCtx);
       S.noiseSource.loop = true;
@@ -1258,7 +1148,6 @@ body::after{
     return Promise.resolve();
   }
 
-  /* Агрессивный resume + iOS unlock (пустой буфер) */
   function kickAudio() {
     if (!S.audioCtx) {
       ensureAudio();
@@ -1267,7 +1156,6 @@ body::after{
     if (S.audioCtx.state === 'suspended') {
       S.audioCtx.resume().catch(function () {});
     }
-    /* iOS: проигрывание пустого буфера разблокирует вывод звука */
     if (!S.audioUnlocked) {
       try {
         var buf = S.audioCtx.createBuffer(1, 1, 22050);
@@ -1303,7 +1191,6 @@ body::after{
 
   /* ----------------------------------------------------------
      ФИЛЬТР-ЦЕПОЧКА РАЦИИ
-     hp → lp → peak → shelf → boost(2.2) → waveshaper → analyser → master
      ---------------------------------------------------------- */
   function setupFilterChain() {
     if (!S.audioCtx) return false;
@@ -1368,7 +1255,7 @@ body::after{
   }
 
   /* ----------------------------------------------------------
-     WAV · ENCODE / DECODE
+     WAV · ENCODE / BASE64
      ---------------------------------------------------------- */
   function writeString(view, offset, str) {
     for (var i = 0; i < str.length; i++) {
@@ -1387,12 +1274,12 @@ body::after{
 
     writeString(view, 12, 'fmt ');
     view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);              // PCM
-    view.setUint16(22, 1, true);              // mono
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
     view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true); // byteRate
-    view.setUint16(32, 2, true);              // blockAlign
-    view.setUint16(34, 16, true);             // bitsPerSample
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
 
     writeString(view, 36, 'data');
     view.setUint32(40, numSamples * 2, true);
@@ -1425,9 +1312,6 @@ body::after{
     return bytes.buffer;
   }
 
-  /* ----------------------------------------------------------
-     DOWNSAMPLE (линейная интерполяция)
-     ---------------------------------------------------------- */
   function downsample(buffer, fromRate, toRate) {
     if (fromRate === toRate) return buffer;
     var ratio = fromRate / toRate;
@@ -1444,7 +1328,7 @@ body::after{
   }
 
   /* ----------------------------------------------------------
-     КОРОТКИЕ СИГНАЛЫ
+     СИГНАЛЫ
      ---------------------------------------------------------- */
   function playBeep(type) {
     if (!S.audioCtx) return;
@@ -1479,8 +1363,38 @@ body::after{
     osc.stop(t + 0.34);
   }
 
+  function playMorse() {
+    if (!S.audioCtx) return;
+    var pattern = [
+      100, 100, 100, 100, 100, 300,
+      300, 100, 300, 100, 300, 300,
+      100, 100, 100, 100, 100
+    ];
+    var t = S.audioCtx.currentTime;
+    for (var i = 0; i < pattern.length; i++) {
+      var dur = pattern[i] / 1000;
+      if (i % 2 === 0) {
+        try {
+          var osc = S.audioCtx.createOscillator();
+          var g = S.audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 820;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.10, t + 0.012);
+          g.gain.setValueAtTime(0.10, t + dur - 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g);
+          g.connect(S.audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        } catch (e) {}
+      }
+      t += dur + 0.04;
+    }
+  }
+
   /* ----------------------------------------------------------
-     МИКРОФОН · ПОЛУЧЕНИЕ
+     МИКРОФОН
      ---------------------------------------------------------- */
   function getMic() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -1497,18 +1411,11 @@ body::after{
     });
   }
 
-  /* Запрос разрешения при входе (для запоминания в браузере) */
   function warmUpMicPermission() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      S.micPermission = false;
-      return;
-    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
       stream.getTracks().forEach(function (t) { t.stop(); });
-      S.micPermission = true;
-    }).catch(function () {
-      S.micPermission = false;
-    });
+    }).catch(function () {});
   }
 
   /* ----------------------------------------------------------
@@ -1523,7 +1430,6 @@ body::after{
 
     ensureAudio().then(function () {
       kickAudio();
-
       if (S.audioCtx && S.audioCtx.state === 'suspended') {
         return S.audioCtx.resume().catch(function () {});
       }
@@ -1539,7 +1445,6 @@ body::after{
       var src = ctx.createMediaStreamSource(stream);
       var proc = ctx.createScriptProcessor(4096, 1, 1);
 
-      /* Нулевой gain, чтобы процессор работал без обратной связи */
       var silent = ctx.createGain();
       silent.gain.value = 0;
 
@@ -1553,12 +1458,10 @@ body::after{
         if (!S.tx) return;
         var input = e.inputBuffer.getChannelData(0);
 
-        /* Уровень микрофона для индикатора */
         var sum = 0;
         for (var i = 0; i < input.length; i++) sum += input[i] * input[i];
         S.micLevel = Math.min(1, Math.sqrt(sum / input.length) * 4);
 
-        /* Даунсэмплинг до 16 кГц */
         var ds = downsample(input, srcRate, WAV_RATE);
         for (var j = 0; j < ds.length; j++) {
           S.pttChunks.push(ds[j]);
@@ -1569,7 +1472,6 @@ body::after{
       S.pttProc = proc;
       S.pttSilent = silent;
 
-      /* Отправка WAV каждые 450 мс */
       S.pttSendTimer = setInterval(function () {
         if (!S.tx) return;
         if (!S.pttChunks || S.pttChunks.length === 0) return;
@@ -1577,7 +1479,6 @@ body::after{
         S.pttChunks = [];
       }, WAV_CHUNK_MS);
 
-      /* Оповещение напарника «я говорю» */
       if (S.sessionId) {
         db.ref('sessions/' + S.sessionId + '/talking')
           .set({ uid: S.uid, name: S.callsign })
@@ -1598,12 +1499,10 @@ body::after{
   function stopPTT() {
     if (!S.tx) return;
 
-    /* Останавливаем приём новых данных */
     if (S.pttProc) {
       S.pttProc.onaudioprocess = null;
     }
 
-    /* Отправляем финальный фрагмент */
     if (S.pttChunks && S.pttChunks.length > 0) {
       sendWavChunk(S.pttChunks);
       S.pttChunks = [];
@@ -1614,12 +1513,10 @@ body::after{
       S.pttSendTimer = null;
     }
 
-    /* Отключаем узлы */
     if (S.pttProc) { try { S.pttProc.disconnect(); } catch (e) {} }
     if (S.pttSrc) { try { S.pttSrc.disconnect(); } catch (e) {} }
     if (S.pttSilent) { try { S.pttSilent.disconnect(); } catch (e) {} }
 
-    /* Останавливаем треки — iPhone возвращается в режим громкого динамика */
     if (S.localStream) {
       try {
         S.localStream.getTracks().forEach(function (t) { t.stop(); });
@@ -1646,7 +1543,7 @@ body::after{
 
   function sendWavChunk(floatSamples) {
     if (!S.sessionId || !floatSamples || floatSamples.length === 0) return;
-    if (floatSamples.length < 160) return; /* слишком короткий — пропускаем */
+    if (floatSamples.length < 160) return;
 
     try {
       var wav = encodeWAV(floatSamples, WAV_RATE);
@@ -1671,7 +1568,7 @@ body::after{
   }
 
   /* ----------------------------------------------------------
-     ПРИЁМ WAV И ВОСПРОИЗВЕДЕНИЕ
+     ПРИЁМ WAV
      ---------------------------------------------------------- */
   function setupVoiceReceiver() {
     if (!S.sessionId) return;
@@ -1688,11 +1585,8 @@ body::after{
       var d = snap.val();
       if (!d || !d.data) return;
       if (d.from === S.uid) return;
-
-      /* Устаревшие пакеты пропускаем */
       if (d.ts && (Date.now() - d.ts > 3000)) return;
 
-      /* Индикатор «напарник говорит» */
       if (!S.partnerTalking) {
         S.partnerTalking = { uid: d.from, name: S.partnerName || '—' };
       }
@@ -1736,7 +1630,6 @@ body::after{
       source.start(startAt);
       S.nextPlayTime = startAt + buffer.duration;
 
-      /* Если очередь убежала вперёд — сбрасываем */
       if (S.nextPlayTime > now + 2.0) {
         S.nextPlayTime = now;
       }
@@ -1814,8 +1707,7 @@ body::after{
         card.innerHTML =
           '<span class="op-dot"></span>' +
           '<span class="op-cs">' + escapeHtml(o.cs) + '</span>' +
-          '<span class="op-hint">НАЖМИТЕ ДЛЯ ВЫЗОВА</span>' +
-          '<i class="fa-solid fa-phone op-call-icon"></i>';
+          '<i class="fa-solid fa-phone op-phone"></i>';
 
         card.addEventListener('click', function () {
           onCardClick(o.uid);
@@ -1842,7 +1734,7 @@ body::after{
   }
 
   /* ----------------------------------------------------------
-     ВХОДЯЩИЕ ВЫЗОВЫ
+     ВХОДЯЩИЕ
      ---------------------------------------------------------- */
   function listenInbox() {
     db.ref('inbox/' + S.uid).on('child_added', function (snap) {
@@ -1943,7 +1835,7 @@ body::after{
   }
 
   /* ----------------------------------------------------------
-     ПРИЁМ ВЫЗОВА
+     ПРИЁМ
      ---------------------------------------------------------- */
   function acceptCall() {
     kickAudio();
@@ -2002,7 +1894,6 @@ body::after{
      АКТИВАЦИЯ СЕАНСА
      ---------------------------------------------------------- */
   function onCallActive() {
-    /* Синхронизация «кто говорит» */
     if (S.sessionId) {
       var talkRef = db.ref('sessions/' + S.sessionId + '/talking');
       S.talkingRef = talkRef;
@@ -2023,25 +1914,21 @@ body::after{
       });
     }
 
-    /* Приём голоса */
     setupVoiceReceiver();
-
     updateNoiseLevel();
     updateUIStatus();
   }
 
   /* ----------------------------------------------------------
-     ЗАВЕРШЕНИЕ СЕАНСА
+     ЗАВЕРШЕНИЕ
      ---------------------------------------------------------- */
   function cleanupCall() {
     stopRing();
 
-    /* Останавливаем PTT, если активен */
     if (S.tx) {
       stopPTT();
     }
 
-    /* Отключаем приём */
     if (S.voiceRef) {
       try { S.voiceRef.off(); } catch (e) {}
       S.voiceRef = null;
@@ -2055,10 +1942,8 @@ body::after{
     }
 
     teardownFilterChain();
-
     detachAll();
 
-    /* Снимаем talking-статус */
     if (S.sessionId) {
       db.ref('sessions/' + S.sessionId + '/talking').remove().catch(function () {});
     }
@@ -2126,74 +2011,26 @@ body::after{
 
   function updateAudioIndicator() {
     var el = $('audioInd');
-    var txt = $('audioIndText');
     if (!el) return;
     var active = !!(S.audioCtx && S.audioCtx.state === 'running');
     el.classList.toggle('active', active);
-    if (txt) {
-      txt.textContent = active ? 'АКТИВНО' : 'АУДИО';
-    }
   }
 
   function updateUIStatus() {
-    var label = $('callStateLabel');
-
     if (S.phase === 'active') {
       if (S.tx) {
-        if (label) label.textContent = 'ПЕРЕДАЧА';
         $('callStatus').textContent = 'ПЕРЕДАЧА';
       } else if (S.partnerTalking) {
         var nm = S.partnerTalking.name || S.partnerName || '—';
-        if (label) label.textContent = 'ПРИЁМ: ' + nm;
         $('callStatus').textContent = 'ПРИЁМ: ' + nm;
       } else {
-        if (label) label.textContent = 'КАНАЛ ОТКРЫТ';
         $('callStatus').textContent = 'СОЕДИНЕНО';
       }
     } else if (S.phase === 'calling') {
-      $('callStatus').textContent = 'ВЫЗОВ · ОЖИДАНИЕ ОТВЕТА';
+      $('callStatus').textContent = 'ВЫЗОВ · ОЖИДАНИЕ';
     }
-
     updateLED();
     updateAudioIndicator();
-  }
-
-  function updateCallStateBar() {
-    var fill = $('callStateFill');
-    if (!fill) return;
-
-    if (S.phase !== 'active') {
-      fill.style.width = '0%';
-      return;
-    }
-
-    var level = 0;
-
-    if (S.tx) {
-      level = S.micLevel || 0;
-    } else if (S.partnerTalking) {
-      level = getAnalyserLevel(S.remoteAnalyser);
-      if (level < 0.02) {
-        level = 0.15 + Math.abs(Math.sin(Date.now() * 0.008)) * 0.35;
-      }
-    } else {
-      level = getAnalyserLevel(S.remoteAnalyser);
-    }
-
-    fill.style.width = Math.min(100, level * 100) + '%';
-  }
-
-  function getAnalyserLevel(an) {
-    if (!an) return 0;
-    var buf = new Uint8Array(an.fftSize);
-    an.getByteTimeDomainData(buf);
-    var sum = 0;
-    for (var i = 0; i < buf.length; i++) {
-      var v = (buf[i] - 128) / 128;
-      sum += v * v;
-    }
-    var rms = Math.sqrt(sum / buf.length);
-    return Math.min(1, rms * 3.5);
   }
 
   function updateUI() {
@@ -2208,7 +2045,6 @@ body::after{
     }
     if (ph === 'ringing') {
       $('incName').textContent = S.partnerName || '—';
-      $('incNameBold').textContent = S.partnerName || '—';
     }
 
     updateUIStatus();
@@ -2261,14 +2097,6 @@ body::after{
     if (scopeCanvas.height !== h) scopeCanvas.height = h;
   }
 
-  function readScopeColor() {
-    try {
-      var cs = getComputedStyle($('radio'));
-      var v = cs.getPropertyValue('--lcd-fg').trim();
-      if (v) scopeColor = v;
-    } catch (e) {}
-  }
-
   function drawScope() {
     requestAnimationFrame(drawScope);
     if (!scopeCanvas || !scopeCtx) return;
@@ -2290,20 +2118,15 @@ body::after{
     scopeCtx.stroke();
     scopeCtx.globalAlpha = 1;
 
-    var an = null;
-    if (S.tx && S.micLevel > 0.02) an = null; /* рисуем пульс по micLevel */
-    else if (S.remoteAnalyser) an = S.remoteAnalyser;
-
     scopeCtx.beginPath();
     scopeCtx.strokeStyle = scopeColor;
-    scopeCtx.lineWidth = Math.max(1.5, w / 280);
+    scopeCtx.lineWidth = Math.max(1.4, w / 300);
     scopeCtx.lineJoin = 'round';
     scopeCtx.lineCap = 'round';
     scopeCtx.shadowColor = scopeColor;
-    scopeCtx.shadowBlur = Math.max(5, w / 80);
+    scopeCtx.shadowBlur = Math.max(4, w / 90);
 
     if (S.tx) {
-      /* Анимация по уровню микрофона */
       var t = Date.now() * 0.008;
       var amp = Math.max(0.05, S.micLevel);
       for (var x = 0; x < w; x++) {
@@ -2314,9 +2137,9 @@ body::after{
         if (x === 0) scopeCtx.moveTo(x, y);
         else scopeCtx.lineTo(x, y);
       }
-    } else if (an) {
-      var buf = new Uint8Array(an.fftSize);
-      an.getByteTimeDomainData(buf);
+    } else if (S.remoteAnalyser && S.partnerTalking) {
+      var buf = new Uint8Array(S.remoteAnalyser.fftSize);
+      S.remoteAnalyser.getByteTimeDomainData(buf);
       var step = buf.length / w;
       var hasSignal = false;
       for (var x2 = 0; x2 < w; x2++) {
@@ -2328,7 +2151,7 @@ body::after{
         if (x2 === 0) scopeCtx.moveTo(x2, y2);
         else scopeCtx.lineTo(x2, y2);
       }
-      if (!hasSignal && S.partnerTalking) {
+      if (!hasSignal) {
         var t2 = Date.now() * 0.005;
         scopeCtx.beginPath();
         for (var x3 = 0; x3 < w; x3++) {
@@ -2406,7 +2229,6 @@ body::after{
      ---------------------------------------------------------- */
   function bindUI() {
 
-    /* --- PTT --- */
     var ptt = $('ptt');
 
     ptt.addEventListener('pointerdown', function (e) {
@@ -2429,7 +2251,7 @@ body::after{
     ptt.addEventListener('lostpointercapture', releaseTx);
     ptt.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
-    /* --- Клавиатура: пробел = PTT --- */
+    /* Клавиатура: пробел = PTT */
     window.addEventListener('keydown', function (e) {
       if (e.code === 'Space' && !e.repeat) {
         var tag = (e.target && e.target.tagName) ? e.target.tagName : '';
@@ -2445,7 +2267,38 @@ body::after{
       }
     });
 
-    /* --- Тема --- */
+    /* Сигнал / Морзе */
+    $('btnSignal').addEventListener('click', function () {
+      kickAudio();
+      if (S.phase === 'idle') {
+        /* Быстрый вызов первому оператору в списке */
+        var firstUid = null;
+        var firstOp = null;
+        for (var k in S.ops) {
+          if (!Object.prototype.hasOwnProperty.call(S.ops, k)) continue;
+          var o = S.ops[k];
+          if (!o || !o.cs || o.uid === S.uid) continue;
+          if (!firstOp || String(o.cs) < String(firstOp.cs)) {
+            firstOp = o;
+            firstUid = k;
+          }
+        }
+        if (firstOp) {
+          doStartCall(firstOp);
+        } else {
+          toast('НЕТ ОПЕРАТОРОВ В СЕТИ');
+        }
+      } else if (S.phase === 'ringing') {
+        acceptCall();
+      } else if (S.phase === 'active') {
+        playMorse();
+        toast('МОРЗЕ: SOS');
+      } else {
+        toast('ЛИНИЯ ЗАНЯТА');
+      }
+    });
+
+    /* Тема */
     $('btnTheme').addEventListener('click', function () {
       kickAudio();
       var idx = THEMES.indexOf(S.theme);
@@ -2457,30 +2310,21 @@ body::after{
       toast(names[S.theme]);
     });
 
-    /* --- Подсветка --- */
-    $('btnLcd').addEventListener('click', function () {
-      kickAudio();
-      var idx = LCD_MODES.indexOf(S.lcdMode);
-      idx = (idx + 1) % LCD_MODES.length;
-      S.lcdMode = LCD_MODES[idx];
-      $('radio').setAttribute('data-lcd', S.lcdMode);
-      readScopeColor();
-      playBeep('ok');
-      var names = { amber: 'ЯНТАРНО-ЗЕЛЁНЫЙ ЖК', light: 'СВЕТЛЫЙ РЕЖИМ', dark: 'ТЁМНЫЙ РЕЖИМ' };
-      toast(names[S.lcdMode]);
-    });
-
-    /* --- Выход --- */
+    /* Выход / Отбой */
     $('btnExit').addEventListener('click', function () {
       kickAudio();
       if (S.phase === 'idle') {
         toast('СЕАНС НЕ АКТИВЕН');
         return;
       }
+      if (S.phase === 'ringing') {
+        declineCall();
+        return;
+      }
       hangup();
     });
 
-    /* --- Экранные кнопки --- */
+    /* Экранные кнопки */
     $('btnHangup').addEventListener('click', function () {
       kickAudio();
       hangup();
@@ -2495,7 +2339,7 @@ body::after{
       declineCall();
     });
 
-    /* --- Регуляторы --- */
+    /* Регуляторы */
     setupKnob($('knobVol'), S.vol, function (v) {
       S.vol = v;
       updateVolume();
@@ -2510,10 +2354,10 @@ body::after{
 
     $('lblVol').textContent = 'ГРОМ ' + Math.round(S.vol * 10);
     $('lblSq').textContent = 'ПОМЕХИ ' + Math.round(S.sq * 10);
-    $('knobVol').style.setProperty('--ang', (-135 + S.35 * 270) + 'deg');
+    $('knobVol').style.setProperty('--ang', (-135 + S.vol * 270) + 'deg');
     $('knobSq').style.setProperty('--ang', (-135 + S.sq * 270) + 'deg');
 
-    /* --- Глобальная разблокировка iOS --- */
+    /* Глобальная разблокировка iOS */
     function globalUnlock() {
       kickAudio();
     }
@@ -2522,8 +2366,7 @@ body::after{
     document.addEventListener('click', globalUnlock, { capture: true });
     document.addEventListener('keydown', globalUnlock, { capture: true });
 
-    /* --- Периодические обновления --- */
-    setInterval(updateCallStateBar, 80);
+    /* Периодические обновления */
     setInterval(updateAudioIndicator, 500);
     setInterval(function () {
       if (S.phase === 'active') updateUIStatus();
@@ -2536,12 +2379,10 @@ body::after{
   function startApp() {
     S.callsign = loadCallsign();
 
-    readScopeColor();
     initScope();
     initBattery();
     bindUI();
 
-    /* Запрос разрешения на микрофон при входе */
     warmUpMicPermission();
 
     presence();
