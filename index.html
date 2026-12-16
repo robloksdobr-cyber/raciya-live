@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05070a">
+<title>Волна-Р · Портативная тактическая рация</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+/* ============================================================
+   БАЗА
+   ============================================================ */
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; padding:0; height:100%; }
+body{
+  font-family:'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  background:#05070a;
+  color:#e8eef5;
+  min-height:100dvh;
+  display:flex; align-items:center; justify-content:center;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  -webkit-touch-callout:none;
+}
+[hidden]{ display:none !important; }
+
+/* Глубина фона */
+body::before{
+  content:'';
+  position:fixed; inset:0; z-index:-2;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 8%, rgba(96,124,152,.26), transparent 68%),
+    radial-gradient(ellipse 55% 45% at 12% 82%, rgba(38,60,84,.40), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 90% 74%, rgba(78,52,26,.24), transparent 62%),
+    linear-gradient(180deg,#0a0f15 0%,#060910 45%,#020304 100%);
+}
+/* Зерно фона */
+body::after{
+  content:'';
+  position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:220px 220px;
+}
+
+/* ============================================================
+   СЦЕНА
+   ============================================================ */
+.stage{
+  position:relative;
+  display:flex; align-items:center; justify-content:center;
+  width:100%;
+  min-height:100dvh;
+  padding:96px 16px 52px;
+}
+
+/* ============================================================
+   КОРПУС РАЦИИ
+   ============================================================ */
+.radio{
+  position:relative;
+  width:min(400px, 92vw);
+  padding-bottom:22px;
+  border-radius:30px 30px 46px 46px;
+  background:
+    linear-gradient(168deg,
+      var(--b1) 0%,
+      var(--b2) 20%,
+      var(--b3) 48%,
+      var(--b4) 74%,
+      var(--b3) 100%);
+  box-shadow:
+    inset 0 3px 0 rgba(255,255,255,.20),
+    inset 0 -5px 12px rgba(0,0,0,.72),
+    inset 9px 0 22px -8px rgba(0,0,0,.60),
+    inset -9px 0 22px -8px rgba(0,0,0,.60),
+    0 44px 86px -22px rgba(0,0,0,.94),
+    0 14px 30px rgba(0,0,0,.72),
+    0 0 0 1px rgba(0,0,0,.55);
+  isolation:isolate;
+  user-select:none;
+  -webkit-user-select:none;
+  transition:background .5s ease;
+}
+/* Микротекстура пластика */
+.radio::before{
+  content:'';
+  position:absolute; inset:0; border-radius:inherit; z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px 180px;
+  opacity:.17;
+  mix-blend-mode:overlay;
+  pointer-events:none;
+}
+/* Боковые тени-объём */
+.radio::after{
+  content:'';
+  position:absolute; inset:0; border-radius:inherit; z-index:1;
+  box-shadow:
+    inset 12px 0 22px -12px rgba(0,0,0,.95),
+    inset -12px 0 22px -12px rgba(0,0,0,.95);
+  pointer-events:none;
+}
+
+/* --- Рёбра жёсткости по бокам --- */
+.rib{
+  position:absolute; z-index:3;
+  width:9px;
+  top:120px; bottom:110px;
+  border-radius:5px;
+  background:repeating-linear-gradient(180deg,
+     rgba(0,0,0,.62) 0 3px,
+     rgba(255,255,255,.10) 3px 6px);
+  box-shadow:inset 0 0 4px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.5);
+  pointer-events:none;
+}
+.rib.left{ left:-4px; }
+.rib.right{ right:-4px; }
+
+/* ============================================================
+   АНТЕННА
+   ============================================================ */
+.antenna-assembly{
+  position:absolute;
+  top:-80px;
+  left:30px;
+  width:36px;
+  display:flex; flex-direction:column; align-items:center;
+  z-index:5;
+  pointer-events:none;
+}
+.whip{
+  position:relative;
+  width:16px; height:64px;
+  border-radius:8px 8px 2px 2px;
+  background:linear-gradient(90deg,
+     #05070a 0%, #1a2027 14%, #3d4650 30%, #57626e 42%,
+     #333b43 58%, #171b20 78%, #04060a 100%);
+  box-shadow:
+    inset 0 0 7px rgba(0,0,0,.95),
+    0 0 10px rgba(0,0,0,.7);
+}
+.whip::after{
+  content:'';
+  position:absolute; left:50%; top:5px; width:4px; height:52px;
+  transform:translateX(-50%);
+  border-radius:2px;
+  background:linear-gradient(90deg,
+     rgba(255,255,255,0),
+     rgba(255,255,255,.42) 40%,
+     rgba(255,255,255,0));
+  filter:blur(.4px);
+}
+.thread{
+  position:relative;
+  width:36px; height:18px;
+  border-radius:3px 3px 2px 2px;
+  background:repeating-linear-gradient(180deg,
+     #2f363e 0 2px,
+     #0b0e11 2px 4px);
+  box-shadow:
+    inset 0 0 9px rgba(0,0,0,.95),
+    0 2px 7px rgba(0,0,0,.8),
+    0 0 0 1px rgba(0,0,0,.6);
+  z-index:1;
+}
+.thread::after{
+  content:'';
+  position:absolute; left:2px; right:2px; top:1px; height:3px;
+  background:linear-gradient(90deg,
+     rgba(255,255,255,0), rgba(255,255,255,.22), rgba(255,255,255,0));
+  border-radius:2px;
+}
+
+/* ============================================================
+   ВЕРХНЯЯ ПАНЕЛЬ
+   ============================================================ */
+.top-panel{
+  position:relative; z-index:4;
+  height:64px;
+  padding:0 22px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-radius:30px 30px 0 0;
+  background:linear-gradient(180deg,
+     rgba(255,255,255,.12) 0%,
+     rgba(255,255,255,.03) 35%,
+     rgba(0,0,0,.22) 100%);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.07);
+}
+.brand{
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.34em;
+  color:rgba(255,255,255,.82);
+  text-shadow:
+     0 1px 0 rgba(0,0,0,.85),
+     0 0 14px rgba(255,255,255,.14);
+  padding-left:12px;
+}
+.brand span{
+  color:var(--accent);
+  text-shadow:0 0 12px var(--accent);
+}
+.led-wrap{
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  margin-right:2px;
+}
+.led{
+  width:13px; height:13px; border-radius:50%;
+  background:radial-gradient(circle at 35% 32%, #d4ffdb 0%, #2ee04d 42%, #0a5a1b 88%);
+  box-shadow:
+     0 0 11px 3px rgba(46,224,77,.75),
+     0 0 26px 6px rgba(46,224,77,.28),
+     inset 0 0 4px rgba(255,255,255,.65);
+  animation:blinkGreen 1.7s ease-in-out infinite;
+  transition:background .18s, box-shadow .18s;
+}
+.led.tx{
+  background:radial-gradient(circle at 35% 32%, #ffd8d3 0%, #ff3a2e 42%, #6d0e08 88%);
+  box-shadow:
+     0 0 16px 4px rgba(255,58,46,.85),
+     0 0 38px 10px rgba(255,58,46,.35),
+     inset 0 0 4px rgba(255,255,255,.65);
+  animation:none;
+}
+@keyframes blinkGreen{
+  0%,100%{ opacity:1; }
+  50%{ opacity:.22; }
+}
+.led-lbl{
+  font-size:7.5px;
+  letter-spacing:.14em;
+  color:rgba(255,255,255,.42);
+  font-weight:700;
+  white-space:nowrap;
+}
+
+/* ============================================================
+   ДИНАМИЧЕСКИЙ ГРИЛЬ
+   ============================================================ */
+.grille-area{
+  position:relative; z-index:4;
+  margin:8px 18px 0;
+  height:96px;
+  border-radius:16px;
+  padding:12px;
+  background:linear-gradient(160deg,#2c3238 0%,#181c21 48%,#0c0f12 100%);
+  box-shadow:
+     inset 0 2px 5px rgba(255,255,255,.09),
+     inset 0 -4px 12px rgba(0,0,0,.85),
+     0 1px 0 rgba(255,255,255,.05),
+     0 3px 10px rgba(0,0,0,.55);
+}
+.grille{
+  width:100%; height:100%;
+  border-radius:10px;
+  background-color:#0e1114;
+  background-image:
+    radial-gradient(circle at center, #000 1.55px, rgba(0,0,0,0) 1.95px),
+    radial-gradient(circle at center, rgba(255,255,255,.11) .55px, rgba(255,255,255,0) 1.5px),
+    linear-gradient(155deg,#5c656f 0%,#39414a 32%,#232830 62%,#12151a 100%);
+  background-size:8px 8px, 8px 8px, 100% 100%;
+  background-position:0 0, 1.6px 1.6px, 0 0;
+  box-shadow:
+    inset 0 0 26px rgba(0,0,0,.92),
+    inset 0 1px 0 rgba(255,255,255,.08);
+}
+/* Винты */
+.screw{
+  position:absolute;
+  width:13px; height:13px;
+  border-radius:50%;
+  background:radial-gradient(circle at 34% 28%, #b6bfc8 0%, #6a727c 38%, #343a41 72%, #15181c 100%);
+  box-shadow:
+    inset 0 0 3px rgba(0,0,0,.95),
+    0 1px 3px rgba(0,0,0,.85),
+    0 0 0 1px rgba(0,0,0,.5);
+  z-index:5;
+}
+.screw::before,
+.screw::after{
+  content:'';
+  position:absolute; left:50%; top:50%;
+  width:9px; height:1.7px;
+  border-radius:1px;
+  background:#0a0d10;
+  box-shadow:0 1px 0 rgba(255,255,255,.16);
+}
+.screw::before{ transform:translate(-50%,-50%) rotate(45deg); }
+.screw::after { transform:translate(-50%,-50%) rotate(-45deg); }
+.screw.s-tl{ left:4px;  top:4px; }
+.screw.s-tr{ right:4px; top:4px; }
+.screw.s-bl{ left:4px;  bottom:4px; }
+.screw.s-br{ right:4px; bottom:4px; }
+
+/* ============================================================
+   ЭКРАН
+   ============================================================ */
+.screen-wrap{
+  position:relative; z-index:4;
+  margin:14px 18px 0;
+  padding:8px;
+  border-radius:16px;
+  background:linear-gradient(180deg,#0b0e11 0%,#171b20 48%,#090b0e 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(0,0,0,.95),
+    inset 0 -1px 0 rgba(255,255,255,.05),
+    0 1px 0 rgba(255,255,255,.07),
+    0 0 0 2px rgba(0,0,0,.62);
+}
+.lcd{
+  position:relative;
+  height:196px;
+  border-radius:8px;
+  background:var(--lcd-bg);
+  color:var(--lcd-fg);
+  font-family:'Courier New',ui-monospace,'SF Mono',Menlo,monospace;
+  overflow:hidden;
+  display:flex; flex-direction:column;
+  padding:7px 9px 6px;
+  box-shadow:
+    inset 0 0 42px rgba(0,0,0,.88),
+    inset 0 0 0 1px rgba(0,0,0,.65),
+    inset 0 1px 0 rgba(255,255,255,.06);
+  transition:background .35s ease, color .35s ease;
+}
+/* Стеклянный блик */
+.lcd::before{
+  content:'';
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  background:linear-gradient(148deg,
+     rgba(255,255,255,.11) 0%,
+     rgba(255,255,255,.03) 26%,
+     rgba(255,255,255,0) 48%);
+}
+/* Строки развёртки */
+.lcd::after{
+  content:'';
+  position:absolute; inset:0; z-index:2; pointer-events:none; opacity:.42;
+  background:repeating-linear-gradient(180deg,
+     rgba(0,0,0,.20) 0 1px,
+     rgba(0,0,0,0) 1px 3px);
+}
+
+.lcd-status{
+  position:relative; z-index:1;
+  display:flex; align-items:center; justify-content:space-between;
+  flex:0 0 auto;
+  font-size:9.5px;
+  letter-spacing:.10em;
+  padding-bottom:4px;
+  margin-bottom:5px;
+  border-bottom:1px solid var(--lcd-line);
+  color:var(--lcd-fg);
+  text-shadow:0 0 7px var(--lcd-glow);
+  font-weight:700;
+}
+.bars{ display:inline-flex; align-items:flex-end; gap:2px; height:11px; }
+.bars i{
+  display:block; width:2.5px; border-radius:1px;
+  background:var(--lcd-dim);
+  transition:background .2s, box-shadow .2s;
+}
+.bars i:nth-child(1){ height:3px; }
+.bars i:nth-child(2){ height:5.5px; }
+.bars i:nth-child(3){ height:8px; }
+.bars i:nth-child(4){ height:11px; }
+.bars i.on{
+  background:var(--lcd-fg);
+  box-shadow:0 0 6px var(--lcd-glow);
+}
+.chan{ font-size:9.5px; letter-spacing:.16em; opacity:.9; }
+.batt{ display:inline-flex; align-items:center; gap:4px; font-size:9.5px; }
+.batt i{ font-size:10px; }
+
+.lcd-main{
+  position:relative; z-index:1;
+  flex:1 1 auto;
+  overflow-y:auto;
+  overflow-x:hidden;
+  scrollbar-width:thin;
+  scrollbar-color:var(--lcd-dim) transparent;
+}
+.lcd-main::-webkit-scrollbar{ width:3px; }
+.lcd-main::-webkit-scrollbar-track{ background:transparent; }
+.lcd-main::-webkit-scrollbar-thumb{ background:var(--lcd-dim); border-radius:2px; }
+
+.lcd-view{ height:100%; }
+
+.lcd-h{
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:8.5px;
+  letter-spacing:.13em;
+  color:var(--lcd-dim);
+  padding-bottom:3px;
+  margin-bottom:4px;
+  border-bottom:1px dotted var(--lcd-line);
+  font-weight:700;
+  text-transform:uppercase;
+}
+.lcd-h b{ color:var(--lcd-fg); }
+
+/* Список операторов */
+.op-list{ display:flex; flex-direction:column; gap:1px; }
+.op-row{
+  display:flex; align-items:center; gap:6px;
+  padding:3.5px 5px;
+  border-radius:3px;
+  font-size:11.5px;
+  letter-spacing:.05em;
+  cursor:pointer;
+  transition:background .12s, color .12s;
+  font-weight:700;
+}
+.op-row:hover{ background:rgba(128,128,128,.15); }
+.op-row.sel{
+  background:var(--lcd-fg);
+  color:var(--lcd-bg);
+  text-shadow:none;
+}
+.op-row.sel .op-dot{ background:var(--lcd-bg); box-shadow:none; }
+.op-row.sel .op-st{ opacity:.65; }
+.op-dot{
+  flex:0 0 auto;
+  width:6px; height:6px; border-radius:50%;
+  background:var(--lcd-fg);
+  box-shadow:0 0 7px var(--lcd-glow);
+  animation:dotPulse 2.2s ease-in-out infinite;
+}
+@keyframes dotPulse{
+  0%,100%{ opacity:1; }
+  50%{ opacity:.42; }
+}
+.op-name{ flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.op-st{ flex:0 0 auto; font-size:8px; letter-spacing:.08em; opacity:.72; font-weight:700; }
+.op-empty{
+  font-size:10px;
+  letter-spacing:.1em;
+  color:var(--lcd-dim);
+  text-align:center;
+  padding:18px 4px;
+  line-height:1.7;
+}
+
+/* Экран вызова */
+.call-name{
+  text-align:center;
+  font-size:21px;
+  font-weight:800;
+  letter-spacing:.14em;
+  margin:10px 0 5px;
+  text-shadow:0 0 12px var(--lcd-glow);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.call-status{
+  text-align:center;
+  font-size:9.5px;
+  letter-spacing:.10em;
+  opacity:.85;
+  font-weight:700;
+  min-height:14px;
+}
+.lcd-btns{
+  display:flex; gap:7px; justify-content:center; margin-top:14px;
+}
+.lcd-btn{
+  border:1px solid var(--lcd-fg);
+  background:transparent;
+  color:var(--lcd-fg);
+  font-family:inherit;
+  font-size:9.5px;
+  font-weight:800;
+  letter-spacing:.12em;
+  padding:6px 12px;
+  border-radius:4px;
+  cursor:pointer;
+  transition:background .12s, color .12s, transform .08s;
+  text-shadow:0 0 6px var(--lcd-glow);
+}
+.lcd-btn:hover{ background:rgba(128,128,128,.16); }
+.lcd-btn:active{
+  background:var(--lcd-fg);
+  color:var(--lcd-bg);
+  text-shadow:none;
+  transform:scale(.96);
+}
+
+/* Осциллограмма */
+#scope{
+  position:relative; z-index:1;
+  display:block;
+  flex:0 0 auto;
+  width:100%;
+  height:42px;
+  margin-top:5px;
+  border-top:1px solid var(--lcd-line);
+  padding-top:3px;
+}
+
+/* ============================================================
+   РЕЖИМЫ ПОДСВЕТКИ ЭКРАНА
+   ============================================================ */
+.radio[data-lcd="amber"]{
+  --lcd-bg:#0b1206;
+  --lcd-fg:#c9ff3c;
+  --lcd-dim:#6f9a20;
+  --lcd-line:rgba(201,255,60,.30);
+  --lcd-glow:rgba(201,255,60,.55);
+}
+.radio[data-lcd="light"]{
+  --lcd-bg:#cdd8d1;
+  --lcd-fg:#13261a;
+  --lcd-dim:#5d6f63;
+  --lcd-line:rgba(19,38,26,.28);
+  --lcd-glow:rgba(19,38,26,.20);
+}
+.radio[data-lcd="dark"]{
+  --lcd-bg:#070a09;
+  --lcd-fg:#e8f4ec;
+  --lcd-dim:#7f9186;
+  --lcd-line:rgba(232,244,236,.28);
+  --lcd-glow:rgba(232,244,236,.40);
+}
+
+/* ============================================================
+   РАСЦВЕТКИ КОРПУСА
+   ============================================================ */
+.radio[data-theme="graphite"]{
+  --b1:#525b66;
+  --b2:#333a42;
+  --b3:#1f2429;
+  --b4:#0f1216;
+  --accent:#ff8c1a;
+  --ptt-a:#ffa43a;
+  --ptt-b:#e0620d;
+  --ptt-c:#a83f06;
+  --ptt-sh:#5c2303;
+  --ptt-fg:#1c0d00;
+}
+.radio[data-theme="orange"]{
+  --b1:#ffa64d;
+  --b2:#ef6c14;
+  --b3:#c1460a;
+  --b4:#7d2a05;
+  --accent:#ffd9a8;
+  --ptt-a:#4a5058;
+  --ptt-b:#262b31;
+  --ptt-c:#0e1114;
+  --ptt-sh:#05070a;
+  --ptt-fg:#ffd9a8;
+}
+.radio[data-theme="khaki"]{
+  --b1:#989a63;
+  --b2:#75784a;
+  --b3:#515433;
+  --b4:#33351f;
+  --accent:#ded98c;
+  --ptt-a:#3a3d24;
+  --ptt-b:#20220f;
+  --ptt-c:#101106;
+  --ptt-sh:#050601;
+  --ptt-fg:#ded98c;
+}
+
+/* ============================================================
+   ОРГАНЫ УПРАВЛЕНИЯ
+   ============================================================ */
+.controls{
+  position:relative; z-index:4;
+  padding:16px 20px 0;
+}
+.controls-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:15px;
+}
+.knobs{ display:flex; gap:15px; }
+.knob-wrap{
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+}
+.knob{
+  position:relative;
+  width:52px; height:52px;
+  border-radius:50%;
+  background:radial-gradient(circle at 34% 27%,
+     #9aa3ad 0%,
+     #626a74 20%,
+     #393f47 52%,
+     #1a1e23 82%,
+     #090c0f 100%);
+  box-shadow:
+     0 5px 12px rgba(0,0,0,.85),
+     0 1px 0 rgba(255,255,255,.14),
+     inset 0 -3px 7px rgba(0,0,0,.85),
+     inset 0 2px 4px rgba(255,255,255,.22);
+  cursor:grab;
+  touch-action:none;
+  z-index:0;
+}
+.knob:active{ cursor:grabbing; }
+.knob::before{
+  content:'';
+  position:absolute; inset:-3px;
+  border-radius:50%;
+  background:repeating-conic-gradient(#2b3138 0deg 4deg, #0b0e11 4deg 8deg);
+  z-index:-1;
+  box-shadow:0 4px 10px rgba(0,0,0,.85), inset 0 0 6px rgba(0,0,0,.9);
+}
+.knob::after{
+  content:'';
+  position:absolute;
+  left:50%; top:5px;
+  width:3px; height:15px;
+  margin-left:-1.5px;
+  border-radius:2px;
+  background:linear-gradient(180deg,#ffffff 0%,#b7c0ca 60%,#7d8791 100%);
+  box-shadow:0 0 6px rgba(255,255,255,.55);
+  transform-origin:50% 21px;
+  transform:rotate(var(--ang,0deg));
+}
+.knob-lbl{
+  font-size:7.5px;
+  letter-spacing:.14em;
+  color:rgba(255,255,255,.55);
+  font-weight:700;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+
+.btn-grid{
+  display:grid;
+  grid-template-columns:repeat(2, 1fr);
+  gap:9px;
+}
+.btn{
+  position:relative;
+  width:46px; height:44px;
+  border-radius:11px;
+  border:none;
+  cursor:pointer;
+  font-size:16px;
+  color:rgba(255,255,255,.82);
+  background:linear-gradient(180deg,#40474f 0%,#232830 55%,#12151a 100%);
+  box-shadow:
+     0 4px 0 #090b0e,
+     0 7px 12px rgba(0,0,0,.72),
+     inset 0 1px 0 rgba(255,255,255,.20),
+     inset 0 -2px 4px rgba(0,0,0,.6);
+  display:flex; align-items:center; justify-content:center;
+  transition:transform .07s ease, box-shadow .07s ease, color .15s;
+  -webkit-user-select:none; user-select:none;
+  touch-action:manipulation;
+}
+.btn:hover{ color:#fff; }
+.btn:active{
+  transform:translateY(4px);
+  box-shadow:
+     0 0 0 #090b0e,
+     0 2px 5px rgba(0,0,0,.72),
+     inset 0 1px 0 rgba(255,255,255,.12),
+     inset 0 -1px 3px rgba(0,0,0,.6);
+}
+.btn.on{
+  color:var(--accent);
+  box-shadow:
+     0 4px 0 #090b0e,
+     0 7px 12px rgba(0,0,0,.72),
+     inset 0 1px 0 rgba(255,255,255,.20),
+     inset 0 0 16px rgba(255,140,26,.28);
+}
+
+/* --- Кнопка PTT --- */
+.ptt{
+  position:relative;
+  width:100%;
+  height:80px;
+  border-radius:17px;
+  border:none;
+  cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:2px;
+  color:var(--ptt-fg);
+  background:
+     repeating-linear-gradient(90deg,
+        rgba(0,0,0,.34) 0 2px,
+        rgba(255,255,255,.06) 2px 4px),
+     linear-gradient(180deg,
+        var(--ptt-a) 0%,
+        var(--ptt-b) 46%,
+        var(--ptt-c) 100%);
+  box-shadow:
+     0 7px 0 var(--ptt-sh),
+     0 12px 22px rgba(0,0,0,.78),
+     inset 0 2px 0 rgba(255,255,255,.34),
+     inset 0 -4px 10px rgba(0,0,0,.45);
+  transition:transform .07s ease, box-shadow .07s ease, filter .15s;
+  -webkit-user-select:none; user-select:none;
+  touch-action:none;
+  overflow:hidden;
+}
+.ptt::before{
+  content:'';
+  position:absolute; left:10px; right:10px; top:6px; height:34%;
+  border-radius:12px;
+  background:linear-gradient(180deg,
+     rgba(255,255,255,.28) 0%,
+     rgba(255,255,255,0) 100%);
+  pointer-events:none;
+}
+.ptt i{ font-size:17px; filter:drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+.ptt-main{
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:.20em;
+  text-shadow:0 1px 0 rgba(255,255,255,.20), 0 -1px 0 rgba(0,0,0,.35);
+}
+.ptt-sub{
+  font-size:7.5px;
+  letter-spacing:.30em;
+  opacity:.65;
+  font-weight:800;
+}
+.ptt:active,
+.ptt.active{
+  transform:translateY(6px);
+  box-shadow:
+     0 1px 0 var(--ptt-sh),
+     0 4px 12px rgba(0,0,0,.78),
+     inset 0 3px 12px rgba(0,0,0,.55);
+  filter:brightness(1.06);
+}
+.ptt:disabled{
+  filter:grayscale(.55) brightness(.72);
+  cursor:not-allowed;
+}
+
+/* ============================================================
+   ТОСТ
+   ============================================================ */
+.toast{
+  position:fixed;
+  left:50%; bottom:28px;
+  transform:translate(-50%, 22px);
+  padding:11px 20px;
+  border-radius:11px;
+  background:rgba(10,14,19,.96);
+  border:1px solid rgba(255,255,255,.13);
+  color:#dde7f0;
+  font-size:11.5px;
+  letter-spacing:.13em;
+  font-weight:700;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s ease, transform .25s ease;
+  z-index:200;
+  box-shadow:0 14px 40px rgba(0,0,0,.85);
+  white-space:nowrap;
+  max-width:90vw;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.toast.show{ opacity:1; transform:translate(-50%,0); }
+
+/* ============================================================
+   АДАПТИВ
+   ============================================================ */
+@media (max-width:420px){
+  .stage{ padding:88px 12px 40px; }
+  .radio{ width:94vw; }
+  .lcd{ height:186px; }
+  .grille-area{ height:86px; margin:8px 14px 0; }
+  .screen-wrap{ margin:12px 14px 0; }
+  .controls{ padding:14px 16px 0; }
+  .knob{ width:48px; height:48px; }
+  .knob::after{ transform-origin:50% 19px; }
+  .btn{ width:42px; height:41px; font-size:15px; }
+  .ptt{ height:74px; }
+  .ptt-main{ font-size:14px; }
+  .call-name{ font-size:18px; }
+}
+@media (max-height:720px){
+  .stage{ padding-top:84px; padding-bottom:32px; }
+  .lcd{ height:172px; }
+  .grille-area{ height:78px; }
+  .ptt{ height:68px; }
+  .controls{ padding-top:12px; }
+  .controls-top{ margin-bottom:11px; }
+}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="radio" id="radio" data-theme="graphite" data-lcd="amber">
+
+    <!-- Рёбра жёсткости -->
+    <div class="rib left"></div>
+    <div class="rib right"></div>
+
+    <!-- Антенна -->
+    <div class="antenna-assembly">
+      <div class="whip"></div>
+      <div class="thread"></div>
+    </div>
+
+    <!-- Верхняя панель -->
+    <div class="top-panel">
+      <div class="brand">ВОЛНА<span>-Р</span></div>
+      <div class="led-wrap">
+        <div class="led" id="led"></div>
+        <div class="led-lbl" id="ledLbl">ОЖИДАНИЕ</div>
+      </div>
+    </div>
+
+    <!-- Динамический гриль -->
+    <div class="grille-area">
+      <div class="grille"></div>
+      <div class="screw s-tl"></div>
+      <div class="screw s-tr"></div>
+      <div class="screw s-bl"></div>
+      <div class="screw s-br"></div>
+    </div>
+
+    <!-- Экран -->
+    <div class="screen-wrap">
+      <div class="lcd" id="lcd">
+
+        <div class="lcd-status">
+          <span class="bars" id="sigBars"><i></i><i></i><i></i><i></i></span>
+          <span class="chan">КАНАЛ 07</span>
+          <span class="batt"><i class="fa-solid fa-battery-three-quarters"></i><b id="battVal">--%</b></span>
+        </div>
+
+        <div class="lcd-main">
+
+          <!-- Лобби -->
+          <div class="lcd-view" id="vLobby">
+            <div class="lcd-h">
+              <span>СЕТЬ · ОНЛАЙН</span>
+              <span>ОПЕРАТОРОВ: <b id="opCount">0</b></span>
+            </div>
+            <div class="op-list" id="opList"></div>
+          </div>
+
+          <!-- Сеанс -->
+          <div class="lcd-view" id="vCall" hidden>
+            <div class="lcd-h">
+              <span>СЕАНС СВЯЗИ</span>
+              <span>CH 07</span>
+            </div>
+            <div class="call-name" id="callName">—</div>
+            <div class="call-status" id="callStatus">—</div>
+            <div class="lcd-btns">
+              <button class="lcd-btn" id="btnHangup" type="button">СБРОС</button>
+            </div>
+          </div>
+
+          <!-- Входящий -->
+          <div class="lcd-view" id="vIncoming" hidden>
+            <div class="lcd-h">
+              <span>ВХОДЯЩИЙ ВЫЗОВ</span>
+              <span>CH 07</span>
+            </div>
+            <div class="call-name" id="incName">—</div>
+            <div class="call-status">НАЖМИТЕ «ПРИНЯТЬ»</div>
+            <div class="lcd-btns">
+              <button class="lcd-btn" id="btnAccept" type="button">ПРИНЯТЬ</button>
+              <button class="lcd-btn" id="btnDecline" type="button">ОТКЛОН</button>
+            </div>
+          </div>
+
+        </div>
+
+        <canvas id="scope"></canvas>
+      </div>
+    </div>
+
+    <!-- Органы управления -->
+    <div class="controls">
+      <div class="controls-top">
+        <div class="knobs">
+          <div class="knob-wrap">
+            <div class="knob" id="knobVol"></div>
+            <div class="knob-lbl" id="lblVol">ГРОМ 7</div>
+          </div>
+          <div class="knob-wrap">
+            <div class="knob" id="knobSq"></div>
+            <div class="knob-lbl" id="lblSq">ПОМЕХИ 3</div>
+          </div>
+        </div>
+
+        <div class="btn-grid">
+          <button class="btn" id="btnCall" type="button" title="Вызов / ПИК-МОРЗЕ">
+            <i class="fa-solid fa-tower-broadcast"></i>
+          </button>
+          <button class="btn" id="btnTheme" type="button" title="Расцветка корпуса">
+            <i class="fa-solid fa-palette"></i>
+          </button>
+          <button class="btn" id="btnLcd" type="button" title="Подсветка экрана">
+            <i class="fa-solid fa-circle-half-stroke"></i>
+          </button>
+          <button class="btn" id="btnExit" type="button" title="Выход из сеанса">
+            <i class="fa-solid fa-power-off"></i>
+          </button>
+        </div>
+      </div>
+
+      <button class="ptt" id="ptt" type="button">
+        <i class="fa-solid fa-microphone"></i>
+        <span class="ptt-main">ГОВОРИТЬ</span>
+        <span class="ptt-sub">PTT</span>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================
+     FIREBASE SDK (compat 10.12.2)
+     ============================================================ -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+/* ============================================================
+   «ВОЛНА-Р» · ЯДРО ПРИЛОЖЕНИЯ
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* ----------------------------------------------------------
+     КОНФИГУРАЦИЯ FIREBASE
+     ---------------------------------------------------------- */
+  var firebaseConfig = {
+    apiKey: "AIzaSyCuV7v_xBLNmAEvUiBvpZZOZ2hnyTMklu8",
+    authDomain: "raciyalive.firebaseapp.com",
+    databaseURL: "https://raciyalive-default-rtdb.firebaseio.com",
+    projectId: "raciyalive",
+    storageBucket: "raciyalive.firebasestorage.app",
+    messagingSenderId: "188574657518",
+    appId: "1:188574657518:web:75a68f75f93f4f63907cff"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  var auth = firebase.auth();
+  var db = firebase.database();
+
+  /* ----------------------------------------------------------
+     КОНСТАНТЫ
+     ---------------------------------------------------------- */
+  var ICE = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:global.stun.twilio.com:3478' }
+    ]
+  };
+
+  var CALLSIGNS = [
+    'СОКОЛ', 'ГРОМ', 'БУРАН', 'ТАЙГА', 'ВЬЮГА', 'КОРШУН', 'БАРС', 'ФИЛИН',
+    'ТУНДРА', 'АРГОН', 'ЗЕНИТ', 'КЕДР', 'ОРИОН', 'ПУЛЬСАР', 'МЕТЕЛЬ',
+    'КАСКАД', 'ЯСТРЕБ', 'ТОПОР', 'РАССВЕТ', 'КРЕМЕНЬ', 'ВЕКТОР', 'АЛМАЗ',
+    'ПРИБОЙ', 'АЗИМУТ', 'ГОРИЗОНТ', 'КОРСАР', 'ЛЕГИОН', 'НЕВОД'
+  ];
+
+  var THEMES = ['graphite', 'orange', 'khaki'];
+  var LCD_MODES = ['amber', 'light', 'dark'];
+
+  /* ----------------------------------------------------------
+     СОСТОЯНИЕ
+     ---------------------------------------------------------- */
+  var S = {
+    uid: null,
+    callsign: '',
+    ops: {},
+    selected: null,
+    partnerName: '—',
+
+    pc: null,
+    localStream: null,
+    remoteStream: null,
+
+    sessionId: null,
+    role: null,          // 'caller' | 'callee'
+    phase: 'idle',       // 'idle' | 'calling' | 'ringing' | 'active'
+    incoming: null,
+    answerApplied: false,
+    tx: false,
+
+    detachers: [],
+    sessionRef: null,
+    sessionChildRefs: [],
+
+    lcdMode: 'amber',
+    theme: 'graphite',
+
+    vol: 0.72,
+    sq: 0.30
+  };
+
+  /* ----------------------------------------------------------
+     АУДИО-ГРАФ
+     ---------------------------------------------------------- */
+  var audioCtx = null;
+  var masterGain = null;
+  var noiseGain = null;
+  var noiseSource = null;
+  var remoteAnalyser = null;
+  var localAnalyser = null;
+  var remoteChainNodes = [];
+
+  /* ----------------------------------------------------------
+     УТИЛИТЫ DOM
+     ---------------------------------------------------------- */
+  function $(id) { return document.getElementById(id); }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  var toastTimer = null;
+  function toast(text) {
+    var el = $('toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  /* ----------------------------------------------------------
+     ПОЗЫВНОЙ
+     ---------------------------------------------------------- */
+  function genCallsign() {
+    var n = CALLSIGNS[Math.floor(Math.random() * CALLSIGNS.length)];
+    var num = Math.floor(Math.random() * 89) + 10;
+    return n + '-' + num;
+  }
+
+  function loadCallsign() {
+    var cs = null;
+    try { cs = localStorage.getItem('volna_callsign'); } catch (e) {}
+    if (!cs) {
+      cs = genCallsign();
+      try { localStorage.setItem('volna_callsign', cs); } catch (e) {}
+    }
+    return cs;
+  }
+
+  /* ----------------------------------------------------------
+     АУДИО: ИНИЦИАЛИЗАЦИЯ
+     ---------------------------------------------------------- */
+  function makeNoiseBuffer(ctx) {
+    var len = Math.floor(ctx.sampleRate * 2);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * 0.9;
+    }
+    return buf;
+  }
+
+  function makeDistortionCurve(amount) {
+    var n = 8192;
+    var curve = new Float32Array(n);
+    var deg = Math.PI / 180;
+    for (var i = 0; i < n; i++) {
+      var x = (i * 2) / n - 1;
+      curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+    }
+    return curve;
+  }
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) {
+        toast('АУДИО НЕ ПОДДЕРЖИВАЕТСЯ');
+        return Promise.resolve();
+      }
+      audioCtx = new AC();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.15 + S.vol * 0.85;
+      masterGain.connect(audioCtx.destination);
+
+      noiseSource = audioCtx.createBufferSource();
+      noiseSource.buffer = makeNoiseBuffer(audioCtx);
+      noiseSource.loop = true;
+
+      noiseGain = audioCtx.createGain();
+      noiseGain.gain.value = 0;
+
+      noiseSource.connect(noiseGain);
+      noiseGain.connect(masterGain);
+      noiseSource.start(0);
+    }
+    if (audioCtx.state === 'suspended') {
+      return audioCtx.resume().catch(function () {});
+    }
+    return Promise.resolve();
+  }
+
+  function updateNoiseLevel() {
+    if (!noiseGain || !audioCtx) return;
+    var active = (S.phase === 'active' || S.phase === 'calling' || S.phase === 'ringing');
+    var target = active ? (0.004 + S.sq * 0.055) : 0;
+    try {
+      noiseGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.05);
+    } catch (e) {
+      noiseGain.gain.value = target;
+    }
+  }
+
+  function updateVolume() {
+    if (!masterGain || !audioCtx) return;
+    var target = 0.12 + S.vol * 0.88;
+    try {
+      masterGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.04);
+    } catch (e) {
+      masterGain.gain.value = target;
+    }
+  }
+
+  /* --- Приёмный тракт с эффектами радиопомех --- */
+  function attachRemote(stream) {
+    if (!audioCtx) return;
+    if (!stream) return;
+    try {
+      var src = audioCtx.createMediaStreamSource(stream);
+
+      var hp = audioCtx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 380;
+      hp.Q.value = 0.7;
+
+      var lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 3100;
+      lp.Q.value = 0.7;
+
+      var peak = audioCtx.createBiquadFilter();
+      peak.type = 'peaking';
+      peak.frequency.value = 1750;
+      peak.Q.value = 1.1;
+      peak.gain.value = 7;
+
+      var shelf = audioCtx.createBiquadFilter();
+      shelf.type = 'lowshelf';
+      shelf.frequency.value = 500;
+      shelf.gain.value = -4;
+
+      var ws = audioCtx.createWaveShaper();
+      ws.curve = makeDistortionCurve(26);
+      ws.oversample = '2x';
+
+      remoteAnalyser = audioCtx.createAnalyser();
+      remoteAnalyser.fftSize = 1024;
+      remoteAnalyser.smoothingTimeConstant = 0.55;
+
+      src.connect(hp);
+      hp.connect(lp);
+      lp.connect(peak);
+      peak.connect(shelf);
+      shelf.connect(ws);
+      ws.connect(remoteAnalyser);
+      remoteAnalyser.connect(masterGain);
+
+      remoteChainNodes = [src, hp, lp, peak, shelf, ws, remoteAnalyser];
+    } catch (e) {
+      console.warn('attachRemote', e);
+    }
+  }
+
+  /* --- Локальный анализатор для осциллограммы при передаче --- */
+  function attachLocal(stream) {
+    if (!audioCtx || !stream) return;
+    try {
+      var src = audioCtx.createMediaStreamSource(stream);
+      localAnalyser = audioCtx.createAnalyser();
+      localAnalyser.fftSize = 1024;
+      localAnalyser.smoothingTimeConstant = 0.5;
+      src.connect(localAnalyser);
+    } catch (e) {
+      console.warn('attachLocal', e);
+    }
+  }
+
+  /* --- Короткие звуковые сигналы --- */
+  function playBeep(type) {
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    osc.type = 'square';
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+
+    if (type === 'call') {
+      osc.frequency.setValueAtTime(1050, t);
+      osc.frequency.setValueAtTime(1400, t + 0.10);
+      osc.frequency.setValueAtTime(1050, t + 0.20);
+    } else if (type === 'ring') {
+      osc.frequency.setValueAtTime(880, t);
+      osc.frequency.setValueAtTime(1320, t + 0.14);
+    } else if (type === 'tx') {
+      osc.frequency.setValueAtTime(1650, t);
+    } else if (type === 'ok') {
+      osc.frequency.setValueAtTime(1250, t);
+      osc.frequency.setValueAtTime(1750, t + 0.09);
+    } else {
+      osc.frequency.setValueAtTime(620, t);
+    }
+
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.075, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.30);
+
+    osc.start(t);
+    osc.stop(t + 0.34);
+  }
+
+  /* ----------------------------------------------------------
+     МИКРОФОН
+     ---------------------------------------------------------- */
+  function getMic() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return Promise.reject(new Error('no-media'));
+    }
+    return navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+        channelCount: 1
+      },
+      video: false
+    });
+  }
+
+  /* ----------------------------------------------------------
+     WEBRTC · ICE-ОЧЕРЕДЬ
+     ---------------------------------------------------------- */
+  function handleIce(pc, cand) {
+    if (!pc || !cand) return;
+    if (!pc.remoteDescription || !pc.remoteDescription.type) {
+      if (!pc.__q) pc.__q = [];
+      pc.__q.push(cand);
+    } else {
+      try { pc.addIceCandidate(new RTCIceCandidate(cand)).catch(function () {}); } catch (e) {}
+    }
+  }
+
+  function flushIce(pc) {
+    if (!pc || !pc.__q) return;
+    var q = pc.__q;
+    pc.__q = [];
+    q.forEach(function (c) {
+      try { pc.addIceCandidate(new RTCIceCandidate(c)).catch(function () {}); } catch (e) {}
+    });
+  }
+
+  /* ----------------------------------------------------------
+     ТРЕКИНГ СЛУШАТЕЛЕЙ
+     ---------------------------------------------------------- */
+  function trackRef(ref) {
+    S.detachers.push(ref);
+    return ref;
+  }
+
+  function detachAll() {
+    S.detachers.forEach(function (r) {
+      try { r.off(); } catch (e) {}
+    });
+    S.detachers = [];
+    S.sessionChildRefs = [];
+    S.sessionRef = null;
+  }
+
+  /* ----------------------------------------------------------
+     PRESENCE
+     ---------------------------------------------------------- */
+  function presence() {
+    var ref = db.ref('operators/' + S.uid);
+    ref.onDisconnect().remove();
+    ref.set({
+      uid: S.uid,
+      cs: S.callsign,
+      ts: firebase.database.ServerValue.TIMESTAMP,
+      st: 'В СЕТИ'
+    });
+    setInterval(function () {
+      ref.update({ ts: firebase.database.ServerValue.TIMESTAMP }).catch(function () {});
+    }, 20000);
+  }
+
+  function listenOperators() {
+    db.ref('operators').on('value', function (snap) {
+      S.ops = snap.val() || {};
+      renderOperators();
+    });
+  }
+
+  function renderOperators() {
+    var list = [];
+    for (var k in S.ops) {
+      if (!Object.prototype.hasOwnProperty.call(S.ops, k)) continue;
+      var o = S.ops[k];
+      if (!o || !o.cs) continue;
+      if (o.uid === S.uid) continue;
+      list.push(o);
+    }
+    list.sort(function (a, b) { return String(a.cs).localeCompare(String(b.cs)); });
+
+    var el = $('opList');
+    el.innerHTML = '';
+
+    if (!list.length) {
+      var d = document.createElement('div');
+      d.className = 'op-empty';
+      d.innerHTML = 'НЕТ ОПЕРАТОРОВ В СЕТИ<br>ОЖИДАНИЕ СИГНАЛА…';
+      el.appendChild(d);
+    } else {
+      list.forEach(function (o) {
+        var row = document.createElement('div');
+        row.className = 'op-row' + (S.selected === o.uid ? ' sel' : '');
+        row.setAttribute('data-uid', o.uid);
+        row.innerHTML =
+          '<span class="op-dot"></span>' +
+          '<span class="op-name">' + escapeHtml(o.cs) + '</span>' +
+          '<span class="op-st">В СЕТИ</span>';
+        row.addEventListener('click', function () { selectOperator(o.uid); });
+        el.appendChild(row);
+      });
+    }
+
+    $('opCount').textContent = list.length;
+
+    if (S.selected && !S.ops[S.selected]) {
+      S.selected = null;
+    }
+  }
+
+  function selectOperator(uid) {
+    if (S.phase !== 'idle') return;
+    S.selected = (S.selected === uid) ? null : uid;
+    renderOperators();
+    if (S.selected) {
+      var o = S.ops[S.selected];
+      if (o) toast('ВЫБРАН: ' + o.cs);
+    }
+  }
+
+  /* ----------------------------------------------------------
+     ВХОДЯЩИЕ ВЫЗОВЫ
+     ---------------------------------------------------------- */
+  function listenInbox() {
+    db.ref('inbox/' + S.uid).on('child_added', function (snap) {
+      var sid = snap.key;
+      db.ref('sessions/' + sid).once('value').then(function (ss) {
+        var d = ss.val();
+        if (!d || d.status !== 'ringing' || d.callee !== S.uid) {
+          try { snap.ref.remove(); } catch (e) {}
+          return;
+        }
+        if (S.phase !== 'idle') {
+          db.ref('sessions/' + sid).update({ status: 'rejected' }).catch(function () {});
+          try { snap.ref.remove(); } catch (e) {}
+          return;
+        }
+        S.sessionId = sid;
+        S.role = 'callee';
+        S.phase = 'ringing';
+        S.incoming = d;
+        S.partnerName = d.callerName || '—';
+        S.answerApplied = false;
+
+        updateUI();
+        startRing();
+      }).catch(function () {});
+    });
+  }
+
+  var ringTimer = null;
+  function startRing() {
+    stopRing();
+    playBeep('ring');
+    ringTimer = setInterval(function () { playBeep('ring'); }, 1700);
+  }
+  function stopRing() {
+    if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
+  }
+
+  /* ----------------------------------------------------------
+     ЗАПУСК ВЫЗОВА (ИНИЦИАТОР)
+     ---------------------------------------------------------- */
+  function startCall() {
+    if (S.phase !== 'idle') return;
+    if (!S.selected) {
+      toast('ВЫБЕРИТЕ ОПЕРАТОРА В СПИСКЕ');
+      return;
+    }
+    var target = S.ops[S.selected];
+    if (!target) {
+      toast('ОПЕРАТОР НЕДОСТУПЕН');
+      return;
+    }
+    doStartCall(target);
+  }
+
+  function doStartCall(target) {
+    ensureAudio().then(function () {
+      S.phase = 'calling';
+      S.role = 'caller';
+      S.partnerName = target.cs;
+      S.answerApplied = false;
+
+      var sid = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      S.sessionId = sid;
+
+      var pc = new RTCPeerConnection(ICE);
+      S.pc = pc;
+
+      var micPromise;
+      try {
+        micPromise = getMic();
+      } catch (e) {
+        micPromise = Promise.reject(e);
+      }
+
+      return micPromise.then(function (stream) {
+        S.localStream = stream;
+        stream.getAudioTracks().forEach(function (t) {
+          t.enabled = false;
+          pc.addTrack(t, stream);
+        });
+        attachLocal(stream);
+      }).catch(function () {
+        toast('МИКРОФОН НЕДОСТУПЕН');
+      }).then(function () {
+        pc.onicecandidate = function (e) {
+          if (e.candidate) {
+            db.ref('sessions/' + sid + '/callerIce').push(e.candidate.toJSON()).catch(function () {});
+          }
+        };
+        pc.ontrack = function (e) {
+          try {
+            S.remoteStream = (e.streams && e.streams[0]) ? e.streams[0] : new MediaStream([e.track]);
+            attachRemote(S.remoteStream);
+            updateNoiseLevel();
+          } catch (err) { console.warn(err); }
+        };
+        pc.onconnectionstatechange = function () {
+          if (pc.connectionState === 'failed') {
+            toast('СОЕДИНЕНИЕ ПОТЕРЯНО');
+            hangup();
+          }
+        };
+
+        return pc.createOffer({ offerToReceiveAudio: true });
+      }).then(function (offer) {
+        return pc.setLocalDescription(offer).then(function () { return offer; });
+      }).then(function (offer) {
+        return db.ref('sessions/' + sid).set({
+          caller: S.uid,
+          callerName: S.callsign,
+          callee: target.uid,
+          calleeName: target.cs,
+          offer: { type: offer.type, sdp: offer.sdp },
+          status: 'ringing',
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        }).then(function () {
+          return db.ref('inbox/' + target.uid + '/' + sid).set(true);
+        });
+      }).then(function () {
+        /* Слушаем ответ и статус */
+        var sessRef = db.ref('sessions/' + sid);
+        S.sessionRef = sessRef;
+        trackRef(sessRef);
+
+        sessRef.on('value', function (snap) {
+          var d = snap.val();
+          if (!d) return;
+
+          if (d.answer && !S.answerApplied && S.pc) {
+            S.answerApplied = true;
+            S.pc.setRemoteDescription(new RTCSessionDescription(d.answer))
+              .then(function () {
+                flushIce(S.pc);
+                S.phase = 'active';
+                updateUI();
+                updateNoiseLevel();
+                playBeep('ok');
+              })
+              .catch(function (err) { console.warn('setRemote', err); });
+          }
+
+          if (d.status === 'rejected') {
+            toast('ВЫЗОВ ОТКЛОНЁН');
+            stopRing();
+            cleanupCall();
+            updateUI();
+          } else if (d.status === 'ended') {
+            if (S.phase !== 'idle') {
+              toast('СЕАНС ЗАВЕРШЁН');
+              stopRing();
+              cleanupCall();
+              updateUI();
+            }
+          }
+        });
+
+        var iceRef = sessRef.child('calleeIce');
+        trackRef(iceRef);
+        iceRef.on('child_added', function (s) {
+          handleIce(S.pc, s.val());
+        });
+
+        updateUI();
+        playBeep('call');
+      }).catch(function (err) {
+        console.warn('startCall', err);
+        toast('ОШИБКА УСТАНОВКИ СВЯЗИ');
+        cleanupCall();
+        updateUI();
+      });
+    });
+  }
+
+  /* ----------------------------------------------------------
+     ПРИЁМ ВЫЗОВА
+     ---------------------------------------------------------- */
+  function acceptCall() {
+    if (S.phase !== 'ringing' || !S.incoming) return;
+    var sid = S.sessionId;
+    var d = S.incoming;
+
+    stopRing();
+    ensureAudio().then(function () {
+      var pc = new RTCPeerConnection(ICE);
+      S.pc = pc;
+
+      var micPromise;
+      try { micPromise = getMic(); }
+      catch (e) { micPromise = Promise.reject(e); }
+
+      return micPromise.then(function (stream) {
+        S.localStream = stream;
+        stream.getAudioTracks().forEach(function (t) {
+          t.enabled = false;
+          pc.addTrack(t, stream);
+        });
+        attachLocal(stream);
+      }).catch(function () {
+        toast('МИКРОФОН НЕДОСТУПЕН');
+      }).then(function () {
+        pc.onicecandidate = function (e) {
+          if (e.candidate) {
+            db.ref('sessions/' + sid + '/calleeIce').push(e.candidate.toJSON()).catch(function () {});
+          }
+        };
+        pc.ontrack = function (e) {
+          try {
+            S.remoteStream = (e.streams && e.streams[0]) ? e.streams[0] : new MediaStream([e.track]);
+            attachRemote(S.remoteStream);
+            updateNoiseLevel();
+          } catch (err) { console.warn(err); }
+        };
+        pc.onconnectionstatechange = function () {
+          if (pc.connectionState === 'failed') {
+            toast('СОЕДИНЕНИЕ ПОТЕРЯНО');
+            hangup();
+          }
+        };
+
+        return pc.setRemoteDescription(new RTCSessionDescription(d.offer));
+      }).then(function () {
+        flushIce(pc);
+        return pc.createAnswer();
+      }).then(function (answer) {
+        return pc.setLocalDescription(answer).then(function () { return answer; });
+      }).then(function (answer) {
+        return db.ref('sessions/' + sid).update({
+          answer: { type: answer.type, sdp: answer.sdp },
+          status: 'active'
+        });
+      }).then(function () {
+        var sessRef = db.ref('sessions/' + sid);
+        S.sessionRef = sessRef;
+        trackRef(sessRef);
+
+        sessRef.on('value', function (snap) {
+          var v = snap.val();
+          if (!v || v.status === 'ended' || v.status === 'rejected') {
+            if (S.phase !== 'idle') {
+              toast('СЕАНС ЗАВЕРШЁН');
+              cleanupCall();
+              updateUI();
+            }
+          }
+        });
+
+        var iceRef = sessRef.child('callerIce');
+        trackRef(iceRef);
+        iceRef.on('child_added', function (s) {
+          handleIce(S.pc, s.val());
+        });
+
+        db.ref('inbox/' + S.uid + '/' + sid).remove().catch(function () {});
+
+        S.phase = 'active';
+        S.incoming = null;
+        updateUI();
+        updateNoiseLevel();
+        playBeep('ok');
+      }).catch(function (err) {
+        console.warn('acceptCall', err);
+        toast('ОШИБКА ПРИЁМА');
+        cleanupCall();
+        updateUI();
+      });
+    });
+  }
+
+  function declineCall() {
+    var sid = S.sessionId;
+    stopRing();
+    if (sid) {
+      db.ref('sessions/' + sid).update({ status: 'rejected' }).catch(function () {});
+      setTimeout(function () {
+        db.ref('sessions/' + sid).remove().catch(function () {});
+      }, 1400);
+    }
+    cleanupCall();
+    updateUI();
+  }
+
+  /* ----------------------------------------------------------
+     ЗАВЕРШЕНИЕ СЕАНСА
+     ---------------------------------------------------------- */
+  function cleanupCall() {
+    stopRing();
+
+    if (S.localStream) {
+      try { S.localStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      S.localStream = null;
+    }
+
+    if (S.pc) {
+      try { S.pc.onicecandidate = null; S.pc.ontrack = null; S.pc.close(); } catch (e) {}
+      S.pc = null;
+    }
+
+    /* Отключаем удалённую цепочку */
+    remoteChainNodes.forEach(function (n) {
+      try { n.disconnect(); } catch (e) {}
+    });
+    remoteChainNodes = [];
+    remoteAnalyser = null;
+    localAnalyser = null;
+    S.remoteStream = null;
+
+    detachAll();
+
+    S.sessionId = null;
+    S.role = null;
+    S.phase = 'idle';
+    S.incoming = null;
+    S.answerApplied = false;
+    S.tx = false;
+
+    if (S.localStream === null) { /* noop */ }
+
+    $('ptt').classList.remove('active');
+    updateLED();
+    updateNoiseLevel();
+  }
+
+  function hangup() {
+    var sid = S.sessionId;
+    stopRing();
+    if (sid) {
+      db.ref('sessions/' + sid).update({ status: 'ended' }).catch(function () {});
+      setTimeout(function () {
+        db.ref('sessions/' + sid).remove().catch(function () {});
+      }, 1200);
+    }
+    cleanupCall();
+    updateUI();
+    playBeep('end');
+  }
+
+  /* ----------------------------------------------------------
+     PTT
+     ---------------------------------------------------------- */
+  function setTx(on) {
+    if (S.phase !== 'active') on = false;
+    if (S.tx === on) return;
+    S.tx = on;
+
+    if (S.localStream) {
+      S.localStream.getAudioTracks().forEach(function (t) {
+        t.enabled = on;
+      });
+    }
+
+    $('ptt').classList.toggle('active', on);
+    updateLED();
+    updateUIStatus();
+
+    if (on) {
+      playBeep('tx');
+      updateNoiseLevel();
+    }
+  }
+
+  /* ----------------------------------------------------------
+     UI: ОБНОВЛЕНИЕ
+     ---------------------------------------------------------- */
+  function updateLED() {
+    var led = $('led');
+    var lbl = $('ledLbl');
+    if (S.tx) {
+      led.classList.add('tx');
+      lbl.textContent = 'ПЕРЕДАЧА';
+    } else {
+      led.classList.remove('tx');
+      if (S.phase === 'active') lbl.textContent = 'ПРИЁМ';
+      else if (S.phase === 'calling' || S.phase === 'ringing') lbl.textContent = 'ВЫЗОВ';
+      else lbl.textContent = 'ОЖИДАНИЕ';
+    }
+  }
+
+  function updateSignalBars() {
+    var bars = document.querySelectorAll('#sigBars i');
+    var n = 0;
+    if (S.phase === 'active') n = 4;
+    else if (S.phase === 'calling' || S.phase === 'ringing') n = 2;
+    else if (S.uid) n = 3;
+    for (var i = 0; i < bars.length; i++) {
+      bars[i].classList.toggle('on', i < n);
+    }
+  }
+
+  function updateUIStatus() {
+    if (S.phase === 'active') {
+      $('callStatus').textContent = S.tx ? 'ПЕРЕДАЧА' : 'КАНАЛ ОТКРЫТ · ПРИЁМ';
+    } else if (S.phase === 'calling') {
+      $('callStatus').textContent = 'ВЫЗОВ · ОЖИДАНИЕ ОТВЕТА';
+    }
+    updateLED();
+  }
+
+  function updateUI() {
+    var ph = S.phase;
+
+    $('vLobby').hidden = (ph !== 'idle');
+    $('vCall').hidden = !(ph === 'calling' || ph === 'active');
+    $('vIncoming').hidden = (ph !== 'ringing');
+
+    if (ph === 'calling' || ph === 'active') {
+      $('callName').textContent = S.partnerName || '—';
+    }
+    if (ph === 'ringing') {
+      $('incName').textContent = S.partnerName || '—';
+    }
+
+    updateUIStatus();
+    updateSignalBars();
+    updateNoiseLevel();
+  }
+
+  /* ----------------------------------------------------------
+     БАТАРЕЯ
+     ---------------------------------------------------------- */
+  function initBattery() {
+    var el = $('battVal');
+    if (navigator.getBattery) {
+      navigator.getBattery().then(function (b) {
+        function upd() {
+          var pct = Math.round(b.level * 100);
+          el.textContent = pct + '%';
+        }
+        upd();
+        b.addEventListener('levelchange', upd);
+      }).catch(function () { el.textContent = '100%'; });
+    } else {
+      el.textContent = '100%';
+    }
+  }
+
+  /* ----------------------------------------------------------
+     ОСЦИЛЛОГРАММА
+     ---------------------------------------------------------- */
+  var scopeCanvas = null;
+  var scopeCtx = null;
+  var scopeColor = '#c9ff3c';
+
+  function initScope() {
+    scopeCanvas = $('scope');
+    scopeCtx = scopeCanvas.getContext('2d');
+    resizeScope();
+    window.addEventListener('resize', resizeScope);
+    requestAnimationFrame(drawScope);
+  }
+
+  function resizeScope() {
+    if (!scopeCanvas) return;
+    var r = scopeCanvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(2, Math.round(r.width * dpr));
+    var h = Math.max(2, Math.round(r.height * dpr));
+    if (scopeCanvas.width !== w) scopeCanvas.width = w;
+    if (scopeCanvas.height !== h) scopeCanvas.height = h;
+  }
+
+  function readScopeColor() {
+    try {
+      var cs = getComputedStyle($('radio'));
+      var v = cs.getPropertyValue('--lcd-fg').trim();
+      if (v) scopeColor = v;
+    } catch (e) {}
+  }
+
+  function drawScope() {
+    requestAnimationFrame(drawScope);
+    if (!scopeCanvas || !scopeCtx) return;
+
+    var w = scopeCanvas.width;
+    var h = scopeCanvas.height;
+    if (w < 2 || h < 2) return;
+
+    scopeCtx.clearRect(0, 0, w, h);
+
+    var mid = h / 2;
+
+    /* Базовая линия */
+    scopeCtx.beginPath();
+    scopeCtx.strokeStyle = scopeColor;
+    scopeCtx.globalAlpha = 0.16;
+    scopeCtx.lineWidth = Math.max(1, w / 500);
+    scopeCtx.moveTo(0, mid);
+    scopeCtx.lineTo(w, mid);
+    scopeCtx.stroke();
+    scopeCtx.globalAlpha = 1;
+
+    var an = S.tx ? localAnalyser : remoteAnalyser;
+
+    scopeCtx.beginPath();
+    scopeCtx.strokeStyle = scopeColor;
+    scopeCtx.lineWidth = Math.max(1.2, w / 340);
+    scopeCtx.lineJoin = 'round';
+    scopeCtx.lineCap = 'round';
+    scopeCtx.shadowColor = scopeColor;
+    scopeCtx.shadowBlur = Math.max(4, w / 90);
+
+    if (an) {
+      var buf = new Uint8Array(an.fftSize);
+      an.getByteTimeDomainData(buf);
+      var step = buf.length / w;
+      for (var x = 0; x < w; x++) {
+        var i = Math.floor(x * step);
+        if (i >= buf.length) i = buf.length - 1;
+        var v = (buf[i] - 128) / 128;
+        var y = mid + v * (h * 0.44);
+        if (x === 0) scopeCtx.moveTo(x, y);
+        else scopeCtx.lineTo(x, y);
+      }
+    } else {
+      /* Холостая линия с лёгким шумом */
+      var t = Date.now() * 0.002;
+      for (var xx = 0; xx < w; xx++) {
+        var vv = (Math.sin(xx * 0.05 + t) * 0.012) + (Math.random() - 0.5) * 0.012;
+        var yy = mid + vv * h;
+        if (xx === 0) scopeCtx.moveTo(xx, yy);
+        else scopeCtx.lineTo(xx, yy);
+      }
+    }
+
+    scopeCtx.stroke();
+    scopeCtx.shadowBlur = 0;
+  }
+
+  /* ----------------------------------------------------------
+     КНОПКИ-РЕГУЛЯТОРЫ (DRAG)
+     ---------------------------------------------------------- */
+  function setupKnob(el, initial, onChange) {
+    var value = initial;
+    var dragging = false;
+    var startY = 0;
+    var startV = 0;
+
+    function apply(v) {
+      value = Math.max(0, Math.min(1, v));
+      el.style.setProperty('--ang', (-135 + value * 270) + 'deg');
+      onChange(value);
+    }
+
+    apply(value);
+
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      dragging = true;
+      startY = e.clientY;
+      startV = value;
+    });
+
+    el.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dy = startY - e.clientY;
+      apply(startV + dy / 150);
+    });
+
+    function end() { dragging = false; }
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+
+    el.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      apply(value - Math.sign(e.deltaY) * 0.05);
+    }, { passive: false });
+
+    /* Клавиатура */
+    el.setAttribute('tabindex', '0');
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp') { apply(value + 0.05); e.preventDefault(); }
+      if (e.key === 'ArrowDown') { apply(value - 0.05); e.preventDefault(); }
+    });
+  }
+
+  /* ----------------------------------------------------------
+     ИНИЦИАЛИЗАЦИЯ ИНТЕРФЕЙСА
+     ---------------------------------------------------------- */
+  function bindUI() {
+
+    /* --- PTT --- */
+    var ptt = $('ptt');
+
+    ptt.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      ensureAudio();
+      if (S.phase !== 'active') {
+        toast('НЕТ АКТИВНОГО СЕАНСА');
+        return;
+      }
+      try { ptt.setPointerCapture(e.pointerId); } catch (err) {}
+      setTx(true);
+    });
+
+    function releaseTx(e) {
+      if (e) { e.preventDefault(); }
+      setTx(false);
+    }
+    ptt.addEventListener('pointerup', releaseTx);
+    ptt.addEventListener('pointercancel', releaseTx);
+    ptt.addEventListener('lostpointercapture', releaseTx);
+    ptt.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+    /* --- Клавиатура: пробел = PTT --- */
+    window.addEventListener('keydown', function (e) {
+      if (e.code === 'Space' && !e.repeat) {
+        var tag = (e.target && e.target.tagName) ? e.target.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        e.preventDefault();
+        ensureAudio();
+        if (S.phase === 'active') setTx(true);
+      }
+    });
+    window.addEventListener('keyup', function (e) {
+      if (e.code === 'Space') {
+        setTx(false);
+      }
+    });
+
+    /* --- Кнопка ВЫЗОВ --- */
+    $('btnCall').addEventListener('click', function () {
+      ensureAudio();
+      if (S.phase === 'idle') {
+        startCall();
+      } else if (S.phase === 'ringing') {
+        acceptCall();
+      } else {
+        toast('ЛИНИЯ ЗАНЯТА');
+      }
+    });
+
+    /* --- Кнопка ТЕМА --- */
+    $('btnTheme').addEventListener('click', function () {
+      var idx = THEMES.indexOf(S.theme);
+      idx = (idx + 1) % THEMES.length;
+      S.theme = THEMES[idx];
+      $('radio').setAttribute('data-theme', S.theme);
+      playBeep('ok');
+      var names = { graphite: 'ТАКТИЧЕСКИЙ ГРАФИТ', orange: 'СПАСАТЕЛЬНЫЙ ОРАНЖЕВЫЙ', khaki: 'ЛЕСНОЙ ХАКИ' };
+      toast(names[S.theme]);
+    });
+
+    /* --- Кнопка ЭКРАН --- */
+    $('btnLcd').addEventListener('click', function () {
+      var idx = LCD_MODES.indexOf(S.lcdMode);
+      idx = (idx + 1) % LCD_MODES.length;
+      S.lcdMode = LCD_MODES[idx];
+      $('radio').setAttribute('data-lcd', S.lcdMode);
+      readScopeColor();
+      playBeep('ok');
+      var names = { amber: 'ЯНТАРНО-ЗЕЛЁНЫЙ ЖК', light: 'СВЕТЛЫЙ РЕЖИМ', dark: 'ТЁМНЫЙ РЕЖИМ' };
+      toast(names[S.lcdMode]);
+    });
+
+    /* --- Кнопка ВЫХОД --- */
+    $('btnExit').addEventListener('click', function () {
+      ensureAudio();
+      if (S.phase === 'idle') {
+        toast('СЕАНС НЕ АКТИВЕН');
+        return;
+      }
+      hangup();
+    });
+
+    /* --- Экранные кнопки --- */
+    $('btnHangup').addEventListener('click', function () {
+      ensureAudio();
+      hangup();
+    });
+    $('btnAccept').addEventListener('click', function () {
+      ensureAudio();
+      acceptCall();
+    });
+    $('btnDecline').addEventListener('click', function () {
+      ensureAudio();
+      declineCall();
+    });
+
+    /* --- Регуляторы --- */
+    setupKnob($('knobVol'), S.vol, function (v) {
+      S.vol = v;
+      updateVolume();
+      $('lblVol').textContent = 'ГРОМ ' + Math.round(v * 10);
+    });
+
+    setupKnob($('knobSq'), S.sq, function (v) {
+      S.sq = v;
+      updateNoiseLevel();
+      $('lblSq').textContent = 'ПОМЕХИ ' + Math.round(v * 10);
+    });
+
+    /* Первичное отображение значений */
+    $('lblVol').textContent = 'ГРОМ ' + Math.round(S.vol * 10);
+    $('lblSq').textContent = 'ПОМЕХИ ' + Math.round(S.sq * 10);
+    $('knobVol').style.setProperty('--ang', (-135 + S.vol * 270) + 'deg');
+    $('knobSq').style.setProperty('--ang', (-135 + S.sq * 270) + 'deg');
+
+    /* --- Разблокировка аудио по первому касанию --- */
+    function unlockAudio() {
+      ensureAudio();
+    }
+    document.addEventListener('pointerdown', unlockAudio, { once: true });
+    document.addEventListener('keydown', unlockAudio, { once: true });
+  }
+
+  /* ----------------------------------------------------------
+     СТАРТ
+     ---------------------------------------------------------- */
+  function startApp() {
+    S.callsign = loadCallsign();
+
+    readScopeColor();
+    initScope();
+    initBattery();
+    bindUI();
+
+    presence();
+    listenOperators();
+    listenInbox();
+
+    updateUI();
+
+    /* Заголовок вкладки */
+    document.title = 'Волна-Р · ' + S.callsign;
+  }
+
+  /* ----------------------------------------------------------
+     АВТОРИЗАЦИЯ (анонимная)
+     ---------------------------------------------------------- */
+  function boot() {
+    if (!auth) {
+      /* Резервный идентификатор без Firebase Auth */
+      S.uid = 'u_' + Math.random().toString(36).slice(2, 12);
+      startApp();
+      return;
+    }
+
+    auth.signInAnonymously().then(function (cred) {
+      S.uid = cred.user.uid;
+      startApp();
+    }).catch(function (err) {
+      console.warn('Auth failed, using local uid:', err);
+      var saved = null;
+      try { saved = localStorage.getItem('volna_uid'); } catch (e) {}
+      if (!saved) {
+        saved = 'u_' + Math.random().toString(36).slice(2, 12);
+        try { localStorage.setItem('volna_uid', saved); } catch (e) {}
+      }
+      S.uid = saved;
+      startApp();
+    });
+  }
+
+  /* ----------------------------------------------------------
+     ЗАПУСК
+     ---------------------------------------------------------- */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  /* Освобождение ресурсов при закрытии страницы */
+  window.addEventListener('beforeunload', function () {
+    try {
+      if (S.uid) {
+        db.ref('operators/' + S.uid).remove();
+      }
+      if (S.sessionId) {
+        db.ref('sessions/' + S.sessionId).update({ status: 'ended' });
+      }
+      if (S.localStream) {
+        S.localStream.getTracks().forEach(function (t) { t.stop(); });
+      }
+      if (S.pc) { S.pc.close(); }
+    } catch (e) {}
+  });
+
+})();
+</script>
+</body>
+</html>
